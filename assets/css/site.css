@@ -511,11 +511,23 @@ main:has(> .talk:last-child) + .site-footer { margin-top: 0; }
 
 /* Copy buttons (shown only when JavaScript runs) */
 .copy {
-  min-height: 36px; padding: 0.3rem 0.85rem; cursor: pointer;
+  min-height: 44px; padding: 0.45rem 1rem; cursor: pointer;          /* 44 px: easy to hit (Fitts's law) */
   font: 600 0.85rem/1.2 var(--sans); color: var(--text);
   background: var(--panel); border: 1px solid var(--line); border-radius: 999px;
 }
 .copy:hover { border-color: var(--accent); }
+/* "Pulse to confirm": when the copy works the button swells a little and settles (0.24 s),
+   and its word cross-fades out of a soft blur (0.18 s). site.js sets the classes. */
+.copy { transition: border-color 0.2s ease; }
+.copy.is-done { border-color: var(--accent); }
+.talk .copy.is-done { border-color: var(--gold); }
+.copy-word { display: inline-block; }
+@media (prefers-reduced-motion: no-preference) {
+  .copy.is-done { animation: copy-pulse 0.24s cubic-bezier(0.2, 0.7, 0.2, 1); }
+  .copy-word.is-new { animation: copy-word 0.18s ease-out; }
+}
+@keyframes copy-pulse { 40% { transform: scale(1.06); } }
+@keyframes copy-word { from { opacity: 0; filter: blur(3px); } }
 
 /* ---------- 9. Inner pages ---------- */
 .page { padding-block: clamp(2rem, 6vw, 4rem) 0; }
@@ -717,7 +729,7 @@ main:has(> .talk:last-child) + .site-footer { margin-top: 0; }
 .email { font-family: var(--mono); color: var(--text); overflow-wrap: anywhere; }
 .buttons { display: flex; flex-wrap: wrap; gap: 0.75rem; list-style: none; margin: 1.5rem 0 0; padding: 0; }
 .button {
-  display: inline-flex; align-items: center; min-height: 44px;   /* 44 px: easy to tap */
+  display: inline-flex; align-items: center; justify-content: center; min-height: 44px;   /* 44 px: easy to tap */
   padding: 0.55rem 1.2rem; border: 1px solid var(--line); border-radius: 999px;
   background: var(--panel); color: var(--text); font-weight: 600; text-decoration: none;
 }

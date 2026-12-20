@@ -99,7 +99,7 @@ LABEL_KEYS = (
 
 # Every key each section may contain. A key not listed here is a spelling mistake.
 KEYS = {
-    'site': {'url', 'language', 'title', 'home_title', 'description', 'og_image_alt', 'updated'},
+    'site': {'url', 'language', 'title', 'home_title', 'description', 'og_image_alt', 'updated', 'show_placeholders'},
     'profile': {'name', 'headline', 'now', 'next', 'location', 'email', 'cv_file', 'photo', 'affiliation',
                 'alumni_of', 'about', 'interests', 'mentors', 'languages', 'behind_work'},
     'home': {'featured_project', 'selected', 'more', 'looking_ahead', 'contact_text'},
@@ -137,7 +137,7 @@ LIST_KEYS = {                                       # keys whose value is a list
     'home': {'selected', 'more'},
     'areas': {'projects', 'experience'},
 }
-BOOL_KEYS = {'projects': {'show'}, 'events': {'show'}}                  # true / false
+BOOL_KEYS = {'site': {'show_placeholders'}, 'projects': {'show'}, 'events': {'show'}}                  # true / false
 PICTURE_KEYS = {'profile': {'photo'}, 'projects': {'image'}, 'experience': {'image'},
                 'education': {'image'}, 'awards': {'image'}, 'events': {'image'}}
 PICTURE_FIELDS = {'file', 'alt', 'credit', 'temporary', 'title', 'author', 'licence', 'source', 'checked'}
@@ -250,6 +250,7 @@ def check_keys(where, section, d, E, W):
 
 
 PLACEHOLDER = 'placeholder'       # the word in site.toml that asks for the "picture to come" drawing
+SHOW_PLACEHOLDERS = True          # [site] show_placeholders: false at launch = spots without a photo are left out
 
 
 def image_size(path):
@@ -1288,7 +1289,7 @@ def picture(value, L, cls, shape='photo', indent='        ', lazy=True):
     """One picture spot.  ""            -> nothing at all (no empty box)
                           "placeholder" -> the drawing, captioned "Picture to come"
                           { file, ... } -> the real picture with its alt text and credit"""
-    if not value:
+    if not value or (value == PLACEHOLDER and not SHOW_PLACEHOLDERS):   # nothing, or a box hidden at launch
         return ''
     load = ' loading="lazy"' if lazy else ''
     if value == PLACEHOLDER:
@@ -1881,7 +1882,9 @@ def hero_actions(cfg):
     if p.get('cv_file'):
         items.append(f'<li><a class="button button--main" href="{esc(p["cv_file"])}" download>{esc(L["cv_button"])}</a></li>')
     if p.get('email'):
-        copy = copy_button(p['email'], L['copy_email'], L).replace('class="copy"', 'class="copy button"', 1)
+        # Until the CV exists, Copy e-mail is the one filled (main) button: one clear first action
+        main = '' if p.get('cv_file') else ' button--main'
+        copy = copy_button(p['email'], L['copy_email'], L).replace('class="copy"', f'class="copy button{main}"', 1)
         items.append(f'<li>{copy}</li>')
     items += [f'<li><a class="button" href="{esc(u)}">{n}</a></li>' for n, u in link_list(cfg) if n in ('LinkedIn', 'ORCID')]
     return f'      <ul class="buttons hero-buttons">{"".join(items)}</ul>' if items else ''
@@ -2378,7 +2381,8 @@ def write(rel, data, report):
 
 def build(cfg):
     """Every file of the site, in memory first: {path in the repository: text or bytes}."""
-    global SCHEMATIC_SIZES, SCHEMATIC_SVGS
+    global SCHEMATIC_SIZES, SCHEMATIC_SVGS, SHOW_PLACEHOLDERS
+    SHOW_PLACEHOLDERS = cfg['site'].get('show_placeholders', True)
     drawings = schematic_svgs(cfg)
     SCHEMATIC_SVGS = drawings
     SCHEMATIC_SIZES = {k: svg_size(v) for k, v in drawings.items()}

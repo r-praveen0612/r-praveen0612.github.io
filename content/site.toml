@@ -18,6 +18,7 @@
 # ============================================================================
 
 [site]
+show_placeholders = true                          # "Picture to come" boxes; false at launch (Phase 7): spots still without a photo are left out
 url = "https://r-praveen0612.github.io"          # no / at the end
 language = "en"
 title = "Praveen Radhakrishna"                    # used in browser tabs and link previews

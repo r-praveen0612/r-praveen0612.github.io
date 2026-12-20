@@ -42,16 +42,37 @@
   }
 
   // Copy buttons: <button data-copy="text" data-done="Copied" hidden>
+  // When the copy works, the button gives a short pulse and its word cross-fades to "Copied"
+  // and back after 2 s (the movement is in site.css, and off with reduced motion). The button
+  // keeps its width, so nothing beside it moves.
   document.querySelectorAll('button[data-copy]').forEach(function (button) {
     var label = button.textContent;
+    var word = document.createElement('span');   // the word in its own box, so it can fade
+    word.className = 'copy-word';
+    word.textContent = label;
+    button.textContent = '';
+    button.appendChild(word);
     button.hidden = false;                       // show the button now that it can work
+    var timer = 0;
+    function show(text) {
+      word.textContent = text;
+      word.classList.remove('is-new');
+      void word.offsetWidth;                     // forget the last fade, so this one plays
+      word.classList.add('is-new');
+    }
     button.addEventListener('click', function () {
       copy(button.getAttribute('data-copy')).then(function () {
         var done = button.getAttribute('data-done');
-        button.textContent = done;               // "Copied" on the button ...
+        button.style.minWidth = button.offsetWidth + 'px';   // "Copied" is shorter: keep the width
+        button.classList.remove('is-done');
+        void button.offsetWidth;                 // a second click pulses again
+        button.classList.add('is-done');
+        show(done);                              // "Copied" on the button ...
         live.textContent = done;                 // ... and for screen readers
-        setTimeout(function () {
-          button.textContent = label;
+        clearTimeout(timer);
+        timer = setTimeout(function () {
+          button.classList.remove('is-done');
+          show(label);
           live.textContent = '';
         }, 2000);
       }, function () { /* copying refused: the text is still visible to select by hand */ });
