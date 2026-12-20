@@ -3,8 +3,8 @@
    buttons and the publication filters stay hidden until this script runs,
    and nothing is faded out unless this script runs (see the end of the file).
    Parts: copy buttons, publication filters, progress line + header shadow
-   (older browsers only), home story, header name, 404 address, spotlight
-   on cards and magnetic buttons (mouse only), picture viewer, fade and rise of the parts
+   (older browsers only), story (Research page, P3), header name, 404 address, picture
+   viewer, fade and rise of cards and pictures
    below the screen.
    ========================================================================== */
 (function () {
@@ -100,7 +100,7 @@
     update();
   }
 
-  // ---------- Home: the "From powder to part" story ----------
+  // ---------- The scroll story ("From powder to part" on Research, the P3 project) ----------
   // Large screens ("story-on", set in the page head): the step crossing a line a little above
   // the middle of the screen becomes the active one; its drawing shows beside the text (the
   // drawing's own short movement is in site.css). Phones: every step shows its own drawing.
@@ -137,48 +137,6 @@
   // ---------- 404 page: the terminal "opens" the address the visitor asked for ----------
   var asked = document.querySelector('.term-path');
   if (asked) { asked.textContent = location.pathname; }          // textContent: shown as plain text, never as HTML
-
-  // ---------- Spotlight on cards and magnetic buttons (Phase 5) ----------
-  // Only with a real mouse and motion allowed; touch screens and reduced motion get the plain look.
-  var mouse = window.matchMedia && matchMedia('(hover: hover) and (pointer: fine)').matches &&
-              !matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (mouse) {
-    // Spotlight: the glow (.spot::after in site.css) is moved to the mouse with transform only,
-    // at most once per screen refresh.
-    document.querySelectorAll('.card, .overview-card, .band').forEach(function (card) {
-      card.classList.add('spot');
-      var x = 0, y = 0, queued = false;
-      var place = function () {
-        queued = false;
-        var r = card.getBoundingClientRect();                    // where the card is now (it may have scrolled)
-        card.style.setProperty('--mx', (x - r.left).toFixed(0) + 'px');
-        card.style.setProperty('--my', (y - r.top).toFixed(0) + 'px');
-      };
-      card.addEventListener('pointermove', function (e) {
-        x = e.clientX; y = e.clientY;
-        if (!queued) { queued = true; requestAnimationFrame(place); }
-      });
-      card.addEventListener('pointerenter', function (e) { x = e.clientX; y = e.clientY; place(); card.classList.add('is-lit'); });
-      card.addEventListener('pointerleave', function () { card.classList.remove('is-lit'); });
-    });
-
-    // Magnetic buttons: GitHub, LinkedIn, ORCID (the outside links among the About page buttons).
-    // The button leans towards the mouse: a quarter of the distance, at most 6 px across and 4 px up or down.
-    document.querySelectorAll('.buttons a.button[href^="http"]').forEach(function (b) {
-      b.classList.add('magnet');
-      b.addEventListener('pointermove', function (e) {
-        var r = b.getBoundingClientRect();
-        var dx = Math.max(-6, Math.min(6, (e.clientX - (r.left + r.width / 2)) * 0.25));
-        var dy = Math.max(-4, Math.min(4, (e.clientY - (r.top + r.height / 2)) * 0.25));
-        b.classList.remove('is-away');
-        b.style.transform = 'translate(' + dx.toFixed(1) + 'px, ' + dy.toFixed(1) + 'px)';
-      });
-      b.addEventListener('pointerleave', function () {
-        b.classList.add('is-away');                               // a slower, softer way back
-        b.style.transform = '';
-      });
-    });
-  }
 
   // ---------- Pictures open larger (picture viewer) ----------
   // Each photo (own or temporary; not the "Picture to come" drawing) becomes a button. It opens
@@ -254,18 +212,17 @@
     box.addEventListener('close', function () { if (opener) { opener.focus(); } });   // back to the picture
   }
 
-  // ---------- Fade and rise: parts appear the first time they come into view ----------
+  // ---------- Fade and rise: cards and pictures appear the first time they come into view ----------
+  // Only cards and pictures move (plan v1.3): headings and text are simply there.
   // Only what is still below the screen when the page opens is hidden (class rv-wait), so
   // nothing visible ever blinks. No movement when the visitor asks for reduced motion, and
   // nothing is hidden when JavaScript is off or this browser has no IntersectionObserver.
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still || !('IntersectionObserver' in window)) { return; }
 
-  var ITEMS = '.story-step, .band, .journey-item, .overview-card, .card, .entry, .pub, .schematic, .page-photo, .pager';
-  // the parts that move: cards, entries, ... and text sections (.block) that hold none of them
-  var parts = Array.prototype.filter.call(document.querySelectorAll(ITEMS + ', .block'), function (el) {
-    if (el.closest('.hero, .x3d')) { return false; }                           // the opening screen and the 3D view move on their own
-    return !(el.matches('.block') && el.querySelector(ITEMS));                 // a list section: its items move instead
+  var ITEMS = '.band, .card, .area, figure.photo, .schematic';
+  var parts = Array.prototype.filter.call(document.querySelectorAll(ITEMS), function (el) {
+    return !el.closest('.hero, .x3d, .story-step');                            // the opening screen, 3D view and story stay put
   });
   // never a part inside another moving part (a drawing inside an entry moves with the entry)
   parts = parts.filter(function (el) {

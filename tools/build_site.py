@@ -76,7 +76,7 @@ GALLERY_MIN = 4           # Awards & events: own photos gather in a "Photos" gri
 # Single sections [name] and repeated blocks [[name]]
 TABLES = ('site', 'profile', 'home', 'links', 'publications_page', 'labels')
 BLOCKS = ('projects', 'experience', 'education', 'publications', 'awards', 'skills')   # at least one each
-OPTIONAL_BLOCKS = ('events', 'strip', 'official_links')                                 # may be missing
+OPTIONAL_BLOCKS = ('events', 'strip', 'areas', 'official_links')                                 # may be missing
 SUB_BLOCKS = ('details', 'steps', 'explore')                                  # [[projects.details]], [[projects.steps]]
 
 LABEL_KEYS = (
@@ -94,14 +94,15 @@ LABEL_KEYS = (
     'representative', 'updated', 'not_found_title', 'not_found_text', 'home_link', 'not_found_term', 'common_mistake', 'interactive_hint', 'journey_heading',
     'explore_label', 'explore_all', 'explore_hint', 'step_of', 'step_prev', 'step_next',
     'project_story_heading', 'photos_heading', 'photo_open', 'photo_close', 'photo_prev', 'photo_next',
-    'photo_count')
+    'photo_count', 'nav_cv', 'areas_heading', 'looking_ahead', 'selected_heading', 'all_research',
+    'research_intro', 'talk_heading', 'education_moved')
 
 # Every key each section may contain. A key not listed here is a spelling mistake.
 KEYS = {
     'site': {'url', 'language', 'title', 'home_title', 'description', 'og_image_alt', 'updated'},
     'profile': {'name', 'headline', 'now', 'next', 'location', 'email', 'cv_file', 'photo', 'affiliation',
                 'alumni_of', 'about', 'interests', 'mentors', 'languages', 'behind_work'},
-    'home': {'featured_project'},
+    'home': {'featured_project', 'selected', 'more', 'looking_ahead', 'contact_text'},
     'links': set(LINK_NAMES),
     'publications_page': {'my_name', 'name_note'},
     'labels': set(LABEL_KEYS),
@@ -122,6 +123,7 @@ KEYS = {
     'events': {'id', 'show', 'date', 'title', 'where', 'part', 'image'},
     'skills': {'group', 'level', 'items'},
     'strip': {'label', 'text', 'projects'},
+    'areas': {'title', 'text', 'projects', 'experience'},
     'official_links': {'name', 'url'},
 }
 LIST_KEYS = {                                       # keys whose value is a list: [ "a", "b" ]
@@ -132,6 +134,8 @@ LIST_KEYS = {                                       # keys whose value is a list
     'awards': {'events'},
     'skills': {'items'},
     'strip': {'projects'},
+    'home': {'selected', 'more'},
+    'areas': {'projects', 'experience'},
 }
 BOOL_KEYS = {'projects': {'show'}, 'events': {'show'}}                  # true / false
 PICTURE_KEYS = {'profile': {'photo'}, 'projects': {'image'}, 'experience': {'image'},
@@ -158,6 +162,7 @@ REQUIRED = {                                        # these may not be empty
     'events': ('id', 'date', 'title'),
     'skills': ('group', 'level', 'items'),
     'strip': ('label',),
+    'areas': ('title',),
     'official_links': ('name', 'url'),
 }
 
@@ -173,9 +178,9 @@ DOI_FORMAT = re.compile(r'^10\.\d{4,9}/\S+$')                  # e.g. 10.1201/97
 EMAIL_FORMAT = re.compile(r'^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$')
 
 # --------------------------------------------------------------- colours ----
-# "Temper" palette from the GitHub profile kit (steel oxidation tints)
-LAYERS = ['#E2C25A', '#D9A441', '#E0A060', '#B86A3C', '#9B6BC2', '#7A6FD0', '#5E8FD8', '#8FB4E8']
-BG_DARK = '#14161A'
+# "Cream and olive" (chosen 20 Dec 2026): gold, wood, sage and olive for decoration
+LAYERS = ['#D9C99A', '#C9AE72', '#B08850', '#8A6440', '#8FA374', '#6B7F4E', '#4A5A35', '#B4C39A']
+BG_DARK = '#2F3A24'                                   # the deep-olive band colour (favicon background)
 
 
 # ============================================================ 1. reading ====
@@ -423,6 +428,11 @@ def check(cfg):
         E.append(f'[home] featured_project "{fp}" is not the id of a shown project')
     for i, d in enumerate(cfg.get('strip', []), 1):
         refs(block_name('strip', i, d), 'projects', d.get('projects', []), 'projects')
+    for k in ('selected', 'more'):                       # the home page's "Selected work"
+        refs('[home]', k, cfg['home'].get(k, []), 'projects')
+    for i, d in enumerate(cfg.get('areas', []), 1):      # "What I work on" tiles and Research groups
+        refs(block_name('areas', i, d), 'projects', d.get('projects', []), 'projects')
+        refs(block_name('areas', i, d), 'experience', d.get('experience', []), 'experience')
     for i, x in enumerate(cfg['experience'], 1):
         if x.get('schematic', '') not in ENTRY_SCHEMATICS + ('',):
             E.append(f'{block_name("experience", i, x)}: schematic must be one of {", ".join(ENTRY_SCHEMATICS)} or ""')
@@ -604,14 +614,14 @@ def placeholder_svg(w, h):
         parts.append(f'<circle cx="{left + x}" cy="{m + 10 + y}" r="{size + 1}" fill="{col}" opacity="0.85"/>')
     # The background, the frame corners and the substrate follow the visitor's light/dark setting
     # (a picture file can read that setting too), so the drawing is no dark box on a light page.
-    style = ('<style>.bg{fill:#1B1E24}.fr{stroke:#8E8A82}.sb{fill:#3A3E45}'
-             '@media (prefers-color-scheme:light){.bg{fill:#FFFFFF}.fr{stroke:#5F636A}.sb{fill:#D9D4CB}}</style>')
+    style = ('<style>.bg{fill:#FBF8F3}.fr{stroke:#67615A}.sb{fill:#D9D2C5}'
+             '@media (prefers-color-scheme:dark){.bg{fill:#23251F}.fr{stroke:#9E988C}.sb{fill:#3F4238}}</style>')
     return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w} {h}" width="{w}" height="{h}">'
             + style + ''.join(parts) + '</svg>\n')
 
 
-FAVICON_BARS = [(8, 46, 48, '#565B63'), (10, 38, 44, '#E2C25A'), (13, 30, 38, '#E0A060'),
-                (16, 22, 32, '#9B6BC2'), (19, 14, 26, '#8FB4E8')]   # (x, y, width, colour), height 7
+FAVICON_BARS = [(8, 46, 48, '#8A8170'), (10, 38, 44, '#C49A6C'), (13, 30, 38, '#D9C99A'),
+                (16, 22, 32, '#B4C39A'), (19, 14, 26, '#F1ECE2')]   # (x, y, width, colour), height 7
 
 
 def favicon_svg():
@@ -630,18 +640,21 @@ def favicon_png():
 # ===================================================== 4. schematic drawings ==
 # Generic, textbook-level drawings for the project pages, each marked "schematic, not data".
 # They contain no values, results or data. Colours follow the visitor's light/dark setting.
+# The old names stay (the drawings use them), the colours are the calm "cream and olive" set:
+# straw = ochre (heat, laser), bronze = wood, violet = warm grey, blue = olive (the accent), green = sage.
+# Every colour reaches 4.5:1 or more on its drawing background, so it may also colour text.
 SVG_COLOURS = {                         # name: (colour on dark background, colour on light background)
-    'straw': ('#e2c25a', '#8f6c10'), 'bronze': ('#e0a060', '#9a5418'),
-    'violet': ('#b6a3f0', '#5a4aa8'), 'blue': ('#8fb4e8', '#1f4e8c'), 'green': ('#7cc58f', '#2e6b3f')}
+    'straw': ('#d9c99a', '#8a6a1e'), 'bronze': ('#c49a6c', '#8a6440'),
+    'violet': ('#b9b2a6', '#5c574f'), 'blue': ('#b4c39a', '#4a5a35'), 'green': ('#8fa374', '#5f7346')}
 
 
 def svg_style():
-    dark = ['.bg{fill:#1b1e24}', '.ink{fill:#e8e4dc}', '.sub{fill:#b9b4aa}', '.mut{fill:#8e8a82}',
-            '.on{fill:#14161a}', '.ln{stroke:#8e8a82;fill:none}', '.dash{stroke:#8e8a82;fill:none;stroke-dasharray:6 6}',
-            '.box{fill:#22262d;stroke:#2c3038}', '.metal{fill:#3a3e45}', '.metal2{fill:#565b63}', '.mk{fill:#b9b4aa}']
-    light = ['.bg{fill:#ffffff}', '.ink{fill:#1c1f24}', '.sub{fill:#4a4f57}', '.mut{fill:#5f636a}',
-             '.on{fill:#ffffff}', '.ln{stroke:#5f636a}', '.dash{stroke:#5f636a}',
-             '.box{fill:#faf8f4;stroke:#e4ded3}', '.metal{fill:#d9d4cb}', '.metal2{fill:#b9b2a6}', '.mk{fill:#4a4f57}']
+    dark = ['.bg{fill:#23251f}', '.ink{fill:#ece7de}', '.sub{fill:#c4beb3}', '.mut{fill:#9e988c}',
+            '.on{fill:#1b1c18}', '.ln{stroke:#9e988c;fill:none}', '.dash{stroke:#9e988c;fill:none;stroke-dasharray:6 6}',
+            '.box{fill:#2a2d25;stroke:#3a3d34}', '.metal{fill:#3f4238}', '.metal2{fill:#5a5d52}', '.mk{fill:#c4beb3}']
+    light = ['.bg{fill:#fbf8f3}', '.ink{fill:#2b2925}', '.sub{fill:#5c574f}', '.mut{fill:#67615a}',
+             '.on{fill:#fbf8f3}', '.ln{stroke:#67615a}', '.dash{stroke:#67615a}',
+             '.box{fill:#f6f2ec;stroke:#ddd5c8}', '.metal{fill:#d9d2c5}', '.metal2{fill:#b9b0a1}', '.mk{fill:#5c574f}']
     for name, (d, l) in SVG_COLOURS.items():          # .f-straw = filled straw, .s-straw = straw outline
         dark += [f'.f-{name}{{fill:{d}}}', f'.s-{name}{{stroke:{d};fill:none}}']
         light += [f'.f-{name}{{fill:{l}}}', f'.s-{name}{{stroke:{l}}}']
@@ -1082,8 +1095,12 @@ STORY_GATE = ('<script>(function () {\n'
               "  if (window.matchMedia && matchMedia('(min-width: 52rem)').matches && 'IntersectionObserver' in window) h.classList.add('story-on');\n"
               "  if ('IntersectionObserver' in window) h.classList.add('brand-wait');\n"
               '})();</script>\n')
-# The same for the P3 page, without the header-name part (that page has no opening screen)
+# The same for pages with a story (Research, P3), without the header-name part
 STORY_GATE_PAGE = STORY_GATE.replace("  if ('IntersectionObserver' in window) h.classList.add('brand-wait');\n", '')
+# Home: only the header-name part (the story moved to the Research page)
+BRAND_GATE = ('<script>(function () {\n'
+              "  if ('IntersectionObserver' in window) document.documentElement.classList.add('brand-wait');\n"
+              '})();</script>\n')
 
 HERO_GATE = ('<script>(function () {\n'
              "  var q = '(min-width: 52rem) and (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference)';\n"
@@ -1223,15 +1240,19 @@ def copy_button(text, label, L):
             f'{esc(label)}</button>')
 
 
+# Education is part of the Experience page now ("Experience & education"); /education/ still works.
 NAV = (('projects', '/projects/', 'nav_projects'), ('experience', '/experience/', 'nav_experience'),
-       ('education', '/education/', 'nav_education'), ('publications', '/publications/', 'nav_publications'),
+       ('publications', '/publications/', 'nav_publications'),
        ('awards', '/awards-events/', 'nav_awards'), ('about', '/about/', 'nav_about'))
 
 
-def nav(L, current):
+def nav(L, current, cv=''):
     here = ' aria-current="page"'                       # tells screen readers "this page"
-    return '\n'.join(f'        <li><a href="{href}"{here if key == current else ""}>{esc(L[label])}</a></li>'
-                     for key, href, label in NAV)
+    items = [f'        <li><a href="{href}"{here if key == current else ""}>{esc(L[label])}</a></li>'
+             for key, href, label in NAV]
+    if cv:                                              # the CV as a pill button, once the PDF exists
+        items.append(f'        <li><a class="nav-cv" href="{esc(cv)}" download>{esc(L["nav_cv"])}</a></li>')
+    return '\n'.join(items)
 
 
 def link_list(cfg):
@@ -1507,7 +1528,7 @@ def page(cfg, path, title, description, main, current='', extra_head='', index=T
                 site_name=esc(site['title']), url=esc(url),
                 og_image=esc(site['url'] + '/assets/img/og-image.png'),
                 og_image_alt=esc(site.get('og_image_alt', '')), css_version=CSS_VERSION,
-                js_version=JS_VERSION, extra_head=extra_head, nav=nav(L, current),
+                js_version=JS_VERSION, extra_head=extra_head, nav=nav(L, current, cfg['profile'].get('cv_file', '')),
                 main=main.rstrip('\n'), footer=footer(cfg), **labels(L))
 
 
@@ -1631,8 +1652,8 @@ def story_section(heading, rows, tag, home=True):
             f'    <h2 id="story-title">{esc(heading)}</h2>\n{grid}  </section>')
 
 
-def story_html(cfg):
-    """'From powder to part' on the home page: the four stages with the approved lines."""
+def research_story(cfg):
+    """'From powder to part' on the Research page: the four stages with the approved lines."""
     steps = cfg.get('strip', [])
     if not steps:
         return ''
@@ -1640,7 +1661,7 @@ def story_html(cfg):
     for s in steps[:4]:
         links = ''.join(f'<li><a href="{href}">{esc(text)}</a></li>' for href, text in project_links(cfg, s.get('projects', [])))
         rows.append((s['label'], s.get('text', ''), links, lambda i, extra, uid: stage_svg(i, extra, uid)))
-    return story_section(L['strip_heading'], rows, L['schematic'])
+    return story_section(L['strip_heading'], rows, L['schematic'], home=False)
 
 
 # P3 (undergraduate major project): the project in four steps, one small drawing each.
@@ -1704,20 +1725,47 @@ def section_head(key, heading, links):
             f'      <p class="more">{" ".join(links)}</p>\n    </div>')
 
 
+def area_links(cfg, a):
+    """The links under one "What I work on" tile: its projects, then its experience entries."""
+    rows = project_links(cfg, a.get('projects', []))
+    rows += [(f'/experience/#{x["id"]}', x['short']) for x in cfg['experience'] if x['id'] in a.get('experience', [])]
+    return rows
+
+
+def home_areas(cfg):
+    """"What I work on": three tiles (Processing, Characterisation, Simulation and data), each
+    with its links, and the one "Looking ahead" line under them."""
+    L, areas = cfg['labels'], cfg.get('areas', [])
+    if not areas:
+        return ''
+    tiles = []
+    for a in areas:
+        links = ''.join(f'<li><a href="{href}">{esc(text)}</a></li>' for href, text in area_links(cfg, a))
+        tiles.append(f'      <li class="area">\n        <h3 class="area-title">{esc(a["title"])}</h3>\n'
+                     + (f'        <p class="area-text">{inline(a["text"])}</p>\n' if a.get('text') else '')
+                     + (f'        <ul class="area-links">{links}</ul>\n' if links else '') + '      </li>')
+    ahead = cfg['home'].get('looking_ahead', '')
+    ahead = (f'    <p class="ahead"><span class="now-label">{esc(L["looking_ahead"])}</span> {inline(ahead)}</p>\n'
+             if ahead else '')
+    return ('<section class="home-section areas" aria-labelledby="areas-title">\n  <div class="wrap">\n'
+            f'    <h2 id="areas-title">{esc(L["areas_heading"])}</h2>\n'
+            '    <ul class="area-grid">\n' + '\n'.join(tiles) + '\n    </ul>\n' + ahead + '  </div>\n</section>')
+
+
 def home_projects(cfg):
-    """The main project as a wide band, then the other projects as a bento grid (two box sizes)."""
-    L = cfg['labels']
-    featured = cfg['home'].get('featured_project', '')
-    main_p = next((x for x in shown(cfg['projects']) if x['id'] == featured), None)
-    others = [x for x in shown(cfg['projects']) if x is not main_p]
-    cards = []
-    for n, x in enumerate(others):
-        wide = n % 3 == 0                                   # 1st, 4th, ...: two columns wide
-        cards.append(project_card(x, L, level=3, extra=' card--wide' if wide else ''))
+    """"Selected work": the main project on a sand panel, two equal cards, then smaller cards."""
+    L, home = cfg['labels'], cfg['home']
+    by_id = {x['id']: x for x in shown(cfg['projects'])}
+    main_p = by_id.get(home.get('featured_project', ''))
     band = ('    <div class="band">\n' + feature_block(main_p, L) + '\n    </div>\n') if main_p else ''
+    def cards(ids, cls, **kw):
+        items = [project_card(by_id[i], L, level=3, **kw) for i in ids if i in by_id]
+        return f'    <ul class="card-grid {cls}">\n' + '\n'.join(items) + '\n    </ul>\n' if items else ''
     return ('<section class="home-section home-projects" aria-labelledby="projects-title">\n  <div class="wrap">\n'
-            + section_head('projects', L['projects_heading'], [more_link('/projects/', L, L['projects_heading'])]) + '\n'
-            + band + '    <ul class="bento">\n' + '\n'.join(cards) + '\n    </ul>\n  </div>\n</section>')
+            + section_head('projects', L['selected_heading'],
+                           [f'<a class="more-link" href="/projects/">{esc(L["all_research"])}<span aria-hidden="true"> →</span></a>']) + '\n'
+            + band + cards(home.get('selected', []), 'card-grid--two')
+            + cards(home.get('more', []), 'card-grid--small', thumb=False, extra=' card--small') + '  </div>\n</section>')
 
 
 MONTHS = ('Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec')
@@ -1738,8 +1786,8 @@ def journey_html(cfg):
     for x in cfg['experience']:
         rows.append((month_key(x['start']), 'work', span(x['start'], x.get('end', ''), L['present']),
                      f'/experience/#{x["id"]}', x['short'], x['place'], not x.get('end')))
-    for x in cfg['education']:
-        rows.append((month_key(x.get('start', '')), 'study', study_when(x, L), f'/education/#{x["id"]}', x['degree'], x['place'], bool(x.get('start')) and not x.get('end')))
+    for x in cfg['education']:                         # education sits on the Experience page too
+        rows.append((month_key(x.get('start', '')), 'study', study_when(x, L), f'/experience/#{x["id"]}', x['degree'], x['place'], bool(x.get('start')) and not x.get('end')))
     # current or still to come (a start date but no end date) first, each group newest first
     rows.sort(key=lambda r: (not r[0] or not r[6], -r[0]))
     items = []
@@ -1748,19 +1796,11 @@ def journey_html(cfg):
         items.append(f'      <li class="journey-item journey-item--{kind}">{date}'
                      f'<h3 class="journey-title"><a href="{href}">{esc(title)}</a></h3>'
                      f'<p class="journey-place">{esc(place)}</p></li>')     # plain text: the linked names are one click away
-    links = [f'<a class="more-link" href="{href}">{esc(L[key])}<span aria-hidden="true"> →</span></a>'
-             for href, key in (('/experience/', 'experience_heading'), ('/education/', 'education_heading'))]
+    links = [f'<a class="more-link" href="/experience/">{esc(L["journey_heading"])}<span aria-hidden="true"> →</span></a>']
     return ('<section class="home-section journey" aria-labelledby="journey-title">\n  <div class="wrap">\n'
             + section_head('journey', L['journey_heading'], links) + '\n'
             '    <div class="journey-wrap">\n      <span class="journey-fill" aria-hidden="true"></span>\n'
             '      <ol class="journey-line">\n' + '\n'.join(items) + '\n      </ol>\n    </div>\n  </div>\n</section>')
-
-
-def overview_card(key, heading, href, body, L):
-    # overview-card--<key> lets the stylesheet give one card (projects) more room
-    return (f'    <section class="overview-card overview-card--{key}" aria-labelledby="{key}-card">\n'
-            f'      <h2 id="{key}-card">{esc(heading)}</h2>\n{body}\n'
-            f'      <p class="more">{more_link(href, L, heading)}</p>\n    </section>')
 
 
 def card_list(rows, cls='card-list'):
@@ -1784,20 +1824,67 @@ def feature_block(p, L):
     return '\n'.join(lines)
 
 
-def home_cards(cfg):
-    L, p = cfg['labels'], cfg['profile']
-    cards = []        # projects, experience and education have their own home sections now
+def home_list(key, heading, href, rows):
+    """A short home section: heading, "More →" link, and a plain list (publications, awards)."""
+    items = '\n'.join(f'      <li>{r}</li>' for r in rows)
+    return (f'<section class="home-section home-{key}" aria-labelledby="{key}-title">\n  <div class="wrap">\n'
+            + section_head(key, heading, [f'<a class="more-link" href="{href}">{esc(heading)}<span aria-hidden="true"> →</span></a>'])
+            + f'\n    <ul class="home-list">\n{items}\n    </ul>\n  </div>\n</section>')
+
+
+def home_publications(cfg):
+    L = cfg['labels']
     rows = [f'{badge(b["status"])} <a href="/publications/#{b["id"]}">{esc(pub_label(b))}</a>' for b in cfg['publications']]
-    cards.append(overview_card('publications', L['publications_heading'], '/publications/', card_list(rows), L))
-    rows = [f'{esc(a["title"])} <span class="when">{esc(a.get("date", ""))}</span>' for a in cfg['awards'] if a['kind'] in ('award', 'grant')]
-    cards.append(overview_card('awards', L['awards_events_heading'], '/awards-events/', card_list(rows), L))
-    body = []
+    return home_list('publications', L['publications_heading'], '/publications/', rows)
+
+
+def home_awards(cfg):
+    L = cfg['labels']
+    rows = [f'<span class="home-date">{esc(a.get("date", ""))}</span> {esc(a["title"])}'
+            for a in cfg['awards'] if a['kind'] in ('award', 'grant')]
+    return home_list('awards', L['awards_heading'], '/awards-events/', rows) if rows else ''
+
+
+def home_skills(cfg):
+    """The skills strip: each group on one line, its items as small labels."""
+    L = cfg['labels']
+    groups = '\n'.join(f'      <div class="skill-line">\n        <h3>{esc(s["group"])}</h3>\n'
+                       f'        <ul class="chips">\n{chips(s["items"], "          ")}\n        </ul>\n      </div>'
+                       for s in cfg['skills'])
+    return ('<section class="home-section home-skills" aria-labelledby="skills-title">\n  <div class="wrap">\n'
+            + section_head('skills', L['skills_heading'], [more_link('/about/#skills-title', L, L['skills_heading'])])
+            + f'\n    <div class="skill-lines">\n{groups}\n    </div>\n  </div>\n</section>')
+
+
+def home_talk(cfg):
+    """The deep-olive band at the end of home: what I am open to, the e-mail, CV and links."""
+    p, L = cfg['profile'], cfg['labels']
+    out = [f'    <h2 id="talk-title">{esc(L["talk_heading"])}</h2>']
+    if cfg['home'].get('contact_text'):
+        out.append(f'    <p class="talk-text">{inline(cfg["home"]["contact_text"])}</p>')
     if p.get('email'):
-        body.append(f'      <p class="contact-line"><span class="email">{esc(p["email"])}</span> {copy_button(p["email"], L["copy_email"], L)}</p>')
-    if link_list(cfg):
-        body.append('      <ul class="inline-links">' + ''.join(f'<li><a href="{esc(u)}">{n}</a></li>' for n, u in link_list(cfg)) + '</ul>')
-    cards.append(overview_card('about', L['about_card_heading'], '/about/', '\n'.join(body), L))
-    return '\n'.join(cards)
+        out.append(f'    <p class="talk-mail"><span class="email">{esc(p["email"])}</span> {copy_button(p["email"], L["copy_email"], L)}</p>')
+    buttons = []
+    if p.get('cv_file'):
+        buttons.append(f'      <li><a class="button button--main" href="{esc(p["cv_file"])}" download>{esc(L["cv_button"])}</a></li>')
+    buttons += [f'      <li><a class="button" href="{esc(u)}">{n}</a></li>' for n, u in link_list(cfg)]
+    if buttons:
+        out.append('    <ul class="buttons">\n' + '\n'.join(buttons) + '\n    </ul>')
+    return ('<section class="talk" aria-labelledby="talk-title">\n  <div class="wrap">\n'
+            + '\n'.join(out) + '\n  </div>\n</section>')
+
+
+def hero_actions(cfg):
+    """The buttons on the opening screen: CV (once it exists), Copy e-mail, LinkedIn, ORCID."""
+    p, L = cfg['profile'], cfg['labels']
+    items = []
+    if p.get('cv_file'):
+        items.append(f'<li><a class="button button--main" href="{esc(p["cv_file"])}" download>{esc(L["cv_button"])}</a></li>')
+    if p.get('email'):
+        copy = copy_button(p['email'], L['copy_email'], L).replace('class="copy"', 'class="copy button"', 1)
+        items.append(f'<li>{copy}</li>')
+    items += [f'<li><a class="button" href="{esc(u)}">{n}</a></li>' for n, u in link_list(cfg) if n in ('LinkedIn', 'ORCID')]
+    return f'      <ul class="buttons hero-buttons">{"".join(items)}</ul>' if items else ''
 
 
 def person_json(cfg):
@@ -1828,23 +1915,25 @@ def home_page(cfg):
     if p.get('next'):                                  # where I go next, under the Now line
         now += (f'\n      <p class="now now--next"><span class="now-label">{esc(L["next"])}</span> {LINKS(esc(p["next"]))}</p>')
     photo = picture(p.get('photo', ''), L, 'hero-photo', 'portrait', '    ', lazy=False)
+    # Page order (plan v1.3, PART 2): who I am -> what I work on -> proof -> credentials -> contact
     main = fill('home', name=esc(p['name']), headline=esc(p['headline']), now=now, photo=photo,
                 hero_class='hero-grid' if photo else 'hero-grid hero-grid--text',   # text only: one column
-                build=hero_build(L['schematic']), story=story_html(cfg), projects=home_projects(cfg),
-                journey=journey_html(cfg), cards=home_cards(cfg))
+                actions=hero_actions(cfg), areas=home_areas(cfg), projects=home_projects(cfg),
+                journey=journey_html(cfg), publications=home_publications(cfg), skills=home_skills(cfg),
+                awards=home_awards(cfg), talk=home_talk(cfg))
     return page(cfg, '/', cfg['site'].get('home_title') or cfg['site']['title'],
-                cfg['site']['description'], main, extra_head=person_json(cfg) + STORY_GATE + HERO_GATE % HERO_VERSION)
+                cfg['site']['description'], main, extra_head=person_json(cfg) + BRAND_GATE)
 
 
 # -------------------------------------------------------------- projects ----
-def project_card(p, L, featured=False, level=2, extra=''):
+def project_card(p, L, featured=False, level=2, extra='', thumb=True):
     # the grey line above the title: kind and dates; the dates never break over two lines
     meta = [esc(x) for x in (p.get('kind', ''),) if x]
     if p.get('dates'):
         meta.append(f'<span class="nowrap">{esc(p["dates"])}</span>')
     cls = 'card' + (f' card--{p["status"]}' if p.get('status') else ' card--method') + (' card--featured' if featured else '') + extra
     lines = [f'      <li class="{cls}">']
-    if p.get('schematic'):
+    if p.get('schematic') and thumb:
         k = p['schematic']
         if f'{k}-card' in SCHEMATIC_SIZES:              # a smaller copy made for cards (P6 workflow)
             k = f'{k}-card'
@@ -1868,12 +1957,27 @@ def project_card(p, L, featured=False, level=2, extra=''):
 
 
 def projects_page(cfg):
+    """Research: a short intro, the "From powder to part" story, then the projects grouped by
+    area (Processing, Characterisation, Simulation and data). A project listed under several
+    areas shows under the first; the main project comes first in its group."""
     LINKS.new_page()
     L, featured = cfg['labels'], cfg['home'].get('featured_project', '')
-    items = sorted(shown(cfg['projects']), key=lambda x: x['id'] != featured)    # the main project first
-    body = ('  <ul class="card-grid card-grid--projects">\n'
-            + '\n'.join(project_card(x, L, x['id'] == featured) for x in items) + '\n  </ul>')
-    return inner_page(cfg, '/projects/', 'projects', L['projects_heading'], body)
+    projects, placed, parts = shown(cfg['projects']), set(), []
+    groups = [(a['title'], a.get('projects', [])) for a in cfg.get('areas', [])]
+    groups.append((L['all_projects'], [x['id'] for x in projects]))          # anything not in an area
+    for title, ids in groups:
+        items = [x for x in projects if x['id'] in ids and x['id'] not in placed]
+        if not items:
+            continue
+        placed |= {x['id'] for x in items}
+        items.sort(key=lambda x: x['id'] != featured)                           # the main project first
+        parts.append(section(f'area-{slug(title)}', title, '    <ul class="card-grid card-grid--projects">\n'
+                             + '\n'.join(project_card(x, L, x['id'] == featured, level=3) for x in items) + '\n    </ul>'))
+    story = research_story(cfg)
+    intro = f'    <p class="lead prose">{esc(L["research_intro"])}</p>' if L.get('research_intro') else ''
+    main = fill('page', title=esc(L['projects_heading']), intro=intro, body='\n'.join(x for x in (story, *parts) if x))
+    return page(cfg, '/projects/', f'{L["projects_heading"]} — {cfg["site"]["title"]}', cfg['site']['description'],
+                main, current='projects', extra_head=STORY_GATE_PAGE if story else '')
 
 
 def related_html(cfg, p, L):
@@ -1884,7 +1988,7 @@ def related_html(cfg, p, L):
     exp = set(p.get('experience', [])) | {x['id'] for x in cfg['experience'] if pid in x.get('projects', [])}
     groups = [(L['related_projects'], project_links(cfg, proj)),
               (L['related_experience'], [(f'/experience/#{x["id"]}', x['short']) for x in cfg['experience'] if x['id'] in exp]),
-              (L['related_education'], [(f'/education/#{x["id"]}', x['degree']) for x in cfg['education'] if pid in x.get('projects', [])]),
+              (L['related_education'], [(f'/experience/#{x["id"]}', x['degree']) for x in cfg['education'] if pid in x.get('projects', [])]),
               (L['related_events'], event_links(cfg, p.get('events', []))),
               (L['related_publications'], [(f'/publications/#{b["id"]}', pub_label(b)) for b in cfg['publications']
                                            if b['id'] in p.get('publications', [])])]
@@ -1979,7 +2083,7 @@ def experience_entry(cfg, x, L):
     meta = [span(x['start'], x.get('end', ''), L['present'])]
     if x.get('supervisor'):
         meta.append(f'{L["supervisor"]}: {x["supervisor"]}')
-    lines = [f'        <h2 class="entry-title">{esc(x["role"])}</h2>',
+    lines = [f'        <h3 class="entry-title">{esc(x["role"])}</h3>',
              f'        <p class="entry-place">{LINKS(esc(x["place"]))}</p>',
              f'        <p class="entry-meta">{LINKS(esc(" · ".join(m for m in meta if m)))}</p>']
     if x.get('programme'):
@@ -1991,15 +2095,20 @@ def experience_entry(cfg, x, L):
 
 
 def experience_page(cfg):
+    """Experience & education: current roles first, then the degrees (one page since v1.3)."""
     LINKS.new_page()
     L = cfg['labels']
-    body = '  <ol class="entries">\n' + '\n'.join(experience_entry(cfg, x, L) for x in cfg['experience']) + '\n  </ol>'
-    return inner_page(cfg, '/experience/', 'experience', L['experience_heading'], body)
+    work = section('work', L['experience_heading'], '    <ol class="entries">\n'
+                   + '\n'.join(experience_entry(cfg, x, L) for x in cfg['experience']) + '\n    </ol>')
+    study = section('study', L['education_heading'], '    <ol class="entries">\n'
+                    + '\n'.join(education_entry(cfg, x, L) for x in cfg['education']) + '\n    </ol>')
+    study = study.replace('<section class="block"', '<section class="block" id="education"', 1)   # old /education/ links land here
+    return inner_page(cfg, '/experience/', 'experience', L['journey_heading'], work + '\n' + study)
 
 
 @own_links
 def education_entry(cfg, x, L):
-    lines = [f'        <h2 class="entry-title">{esc(x["degree"])}</h2>', f'        <p class="entry-place">{LINKS(esc(x["place"]))}</p>']
+    lines = [f'        <h3 class="entry-title">{esc(x["degree"])}</h3>', f'        <p class="entry-place">{LINKS(esc(x["place"]))}</p>']
     when = study_when(x, L)
     if when:
         lines.append(f'        <p class="entry-meta">{esc(when)}</p>')
@@ -2014,11 +2123,21 @@ def education_entry(cfg, x, L):
     return entry(lines, x, L, x['id'])
 
 
+# /education/ keeps working: it forwards to the education part of the Experience page, keeping
+# any #entry in the address (/education/#be-mech -> /experience/#be-mech). Without JavaScript the
+# meta refresh forwards; the visible link is there for anyone whose browser does neither.
+EDU_FORWARD = ('<script>location.replace(\'/experience/\' + (location.hash || \'#education\'));</script>\n'
+               '<meta http-equiv="refresh" content="0; url=/experience/#education">\n')
+
+
 def education_page(cfg):
     LINKS.new_page()
     L = cfg['labels']
-    body = '  <ol class="entries">\n' + '\n'.join(education_entry(cfg, x, L) for x in cfg['education']) + '\n  </ol>'
-    return inner_page(cfg, '/education/', 'education', L['education_heading'], body)
+    body = (f'  <p class="prose">{esc(L["education_moved"])} '
+            f'<a href="/experience/#education">{esc(L["journey_heading"])}</a></p>')
+    main = fill('page', title=esc(L['education_heading']), intro='', body=body)
+    return page(cfg, '/education/', f'{L["education_heading"]} — {cfg["site"]["title"]}', cfg['site']['description'],
+                main, current='experience', extra_head=EDU_FORWARD, index=False)
 
 
 # ---------------------------------------------------------- publications ----
@@ -2205,7 +2324,7 @@ def not_found_page(cfg):
 
 
 # ------------------------------------------------------ other site files ----
-PAGES = ('/', '/projects/', '/experience/', '/education/', '/publications/', '/awards-events/', '/about/')
+PAGES = ('/', '/projects/', '/experience/', '/publications/', '/awards-events/', '/about/')   # /education/ forwards: not listed
 
 
 def sitemap(cfg):

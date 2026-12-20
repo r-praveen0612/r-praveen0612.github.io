@@ -77,8 +77,30 @@ behind_work = [
 
 [home]
 featured_project = "lded-preheat"                 # id of the main project (large card); "" = none
+selected = ["tem-prep", "clad-geometry"]          # "Selected work": two equal cards after the main project
+more = ["major-project-ded", "mini-project-en24", "metallography-workflow"]   # smaller cards below them
+looking_ahead = "I hope to apply the same process–structure–property approach to semiconductor materials, starting from my characterisation work at MNCF."
+contact_text = "I welcome conversations about research positions, Master's thesis topics and roles in materials processing and characterisation."
 
-# "From powder to part": the four steps on the home page: label, one line of text (approved 20 Dec 2026)
+# "What I work on" (home): one tile per area, with its text and links. The Research page groups
+# the projects the same way (a project listed under two areas shows under the first).
+[[areas]]
+title = "Processing"
+text = "Metal additive manufacturing (laser directed energy deposition) and heat treatment of steels."
+projects = ["lded-preheat", "major-project-ded", "mini-project-en24"]
+
+[[areas]]
+title = "Characterisation"
+text = "Metallographic preparation, optical microscopy and hardness testing; cross-sectional TEM sample preparation and SEM training at MNCF, IISc."
+projects = ["metallography-workflow", "tem-prep"]
+experience = ["ltrs", "mncf-qurp"]
+
+[[areas]]
+title = "Simulation and data"
+text = "Thermal process simulation in Abaqus, a finite-element model of chip-package warpage, and machine learning on public and simulated data."
+projects = ["lded-preheat", "clad-geometry", "package-warpage"]
+
+# "From powder to part": the four steps at the top of the Research page: label, one line of text (approved 20 Dec 2026)
 # and the projects that belong to it.
 [[strip]]
 label = "Powder"
@@ -1024,7 +1046,7 @@ url = "https://www.excon.in/aboutevent2025.php"
 [labels]
 skip = "Skip to content"
 menu = "Main menu"
-nav_projects = "Projects"
+nav_projects = "Research"
 nav_experience = "Experience"
 nav_education = "Education"
 nav_publications = "Publications"
@@ -1034,6 +1056,14 @@ now = "Now"
 next = "Next"
 from_date = "From"
 read_more = "Read more"
+nav_cv = "CV"
+areas_heading = "What I work on"
+looking_ahead = "Looking ahead"
+selected_heading = "Selected work"
+all_research = "All research"
+research_intro = "Research projects and methods, grouped by area: processing, characterisation, and simulation and data."
+talk_heading = "Let's talk"
+education_moved = "Education is now part of this page:"
 strip_heading = "From powder to part"
 projects_heading = "Research & projects"
 experience_heading = "Experience"
