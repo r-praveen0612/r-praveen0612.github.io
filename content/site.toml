@@ -21,9 +21,9 @@
 url = "https://r-praveen0612.github.io"          # no / at the end
 language = "en"
 title = "Praveen Radhakrishna"                    # used in browser tabs and link previews
-home_title = "Praveen Radhakrishna — Materials engineering and metal additive manufacturing"
-description = "Praveen Radhakrishna: materials engineering, metal additive manufacturing (laser DED), characterisation and process simulation. Research intern at IISc, Bengaluru."
-og_image_alt = "Praveen Radhakrishna · Materials engineering · Laser DED, next to a drawing of deposited layers on a substrate"
+home_title = "Praveen Radhakrishna — Materials engineer: processing, characterisation, simulation"
+description = "Praveen Radhakrishna, materials engineer: metal additive manufacturing, microstructural characterisation and process simulation. Research intern at IISc Bengaluru; incoming Master of Materials Engineering student at KU Leuven."
+og_image_alt = "Praveen Radhakrishna · Materials engineer · Processing, characterisation, simulation"
 updated = "Dec 2026"                              # shown in the footer as "Last updated"
 
 # ----------------------------------------------------------------------------
@@ -44,8 +44,9 @@ updated = "Dec 2026"                              # shown in the footer as "Last
 
 [profile]
 name = "Praveen Radhakrishna"
-headline = "Materials engineering · Metal additive manufacturing · Characterisation · Process simulation — next: semiconductor materials"
-now = "Research intern, IISc Bengaluru (LTRS, Department of Materials Engineering) · QuRP intern, MNCF, CeNSE, IISc"
+headline = "Materials engineer studying how processing shapes microstructure and properties in metals."
+now = "Research intern at IISc Bengaluru (Laboratory for Texture and Related Studies) and Q-Sadhana intern at the Micro and Nano Characterization Facility (MNCF), CeNSE, IISc. Writing my first-author paper on laser DED of maraging steel."
+next = "Master of Materials Engineering, KU Leuven, from Sep 2027."   # shown under the Now line; "" = not shown
 location = "Bengaluru, India"
 email = "r.praveen0612@gmail.com"                 # shown as text with a copy button, not as a mail link; "" = not shown
 cv_file = ""                                      # e.g. "/assets/cv/Praveen_Radhakrishna_CV.pdf"; "" = no CV button
@@ -54,21 +55,22 @@ affiliation = "Indian Institute of Science"      # for search engines; must also
 alumni_of = "Ramaiah Institute of Technology"    # for search engines; must also be an official link name
 
 about = [
-  "I am a mechanical engineering graduate (B.E., Ramaiah Institute of Technology, Bengaluru, 2026) and a research intern at the Indian Institute of Science (IISc), Bengaluru. My research is on laser directed energy deposition (L-DED) of maraging steel: how processing conditions shape thermal history, microstructure and hardness, studied through experiments, metallography and thermal process simulation.",
-  "Materials engineering draws me because one question links processing, characterisation, simulation, physics, mathematics and data-driven methods, and each answer can be checked against a measurement. I am learning Python to bring data-driven methods into this work. Next, I want to apply the same process–structure–property approach to semiconductor materials and their processing.",
+  "I am a materials engineer from Bengaluru. I hold a B.E. in Mechanical Engineering from Ramaiah Institute of Technology (2026) and work as a research intern at the Indian Institute of Science (IISc). In September 2027 I begin the Master of Materials Engineering at KU Leuven.",
+  "My work follows one question: how processing shapes microstructure, and how microstructure shapes properties. At the Laboratory for Texture and Related Studies, I study laser directed energy deposition of maraging steel through experiments, metallography and thermal process simulation, and I am writing the paper as first author. At the Micro and Nano Characterization Facility, I am learning cross-sectional TEM sample preparation of semiconductor samples and training on the scanning electron microscope.",
+  "Materials engineering draws me because one question links processing, characterisation, simulation, physics, mathematics and data-driven methods, and each answer can be checked against a measurement. I am learning Python to bring data-driven methods into this work. In the longer term, I hope to apply the same process–structure–property approach to semiconductor materials and their processing.",
 ]
 interests = [
   "Process–structure–property relationships in metals",
-  "Materials characterisation",
-  "Powder-based additive manufacturing",
-  "Thermo-mechanical modelling",
-  "Semiconductor thin films",
+  "Metal additive manufacturing",
+  "Materials characterisation (microscopy, diffraction, sample preparation)",
+  "Thermo-mechanical process modelling",
+  "Semiconductor materials and thin films (growing interest)",
 ]
 mentors = "I learn from Prof. Satyam Suwas (IISc), Dr Suresha S J (MNCF, IISc) and Dr C. Siddaraju (Ramaiah Institute of Technology), and I remain grateful to the late Prof. K. T. Kashyap, my first research mentor."
 languages = ["English", "Kannada", "Hindi"]
 behind_work = [
   "Sport: team free-style rope skipping (2nd and 3rd place, KVS Regional Sports Meet 2016).",
-  "Making short science and engineering videos with AI-assisted editing tools.",
+  "Short science and engineering videos, edited with AI-assisted tools.",
   "Science outreach: Open Day demonstrations for school students.",
 ]
 
@@ -143,7 +145,7 @@ learned = [
   "Careful metallographic preparation.",
   "Keeping simulation claims separate: runs, verified, calibrated, validated.",
 ]
-people = ["Prof. Satyam Suwas — supervisor, IISc"]
+people = ["Prof. Satyam Suwas — supervisor, IISc", "Prasanth — PhD senior, IISc"]
 not_shown = "Values, figures, code and simulation inputs (unpublished IISc work)."
 link = ""
 image = { file = "/assets/photos/temp/lded-nozzles.jpg", alt = "Drawing of four laser cladding nozzle types: a wire feed, a lateral powder nozzle, radially symmetric powder nozzles and a coaxial powder nozzle, each above a melt pool on a workpiece", temporary = true, title = "Laser Cladding nozzle configurations", author = "Materialgeeza", licence = "CC BY-SA 3.0", source = "https://commons.wikimedia.org/wiki/File:Laser_Cladding_nozzle_configurations.jpg", checked = "19 Dec 2026" }
@@ -160,6 +162,71 @@ projects = ["metallography-workflow", "major-project-ded"]
 
 
 [[projects]]
+id = "tem-prep"
+show = true
+kind = "Method · MNCF, IISc"
+title = "Cross-sectional TEM sample preparation of semiconductor thin films"
+short_title = "TEM sample preparation (method)"
+status = "ongoing"
+status_text = "Training at MNCF, IISc."
+dates = ""
+summary = "The steps that turn a thin-film sample into an electron-transparent cross-section for the transmission electron microscope (TEM), as I learn them at the Micro and Nano Characterization Facility (MNCF), IISc."
+problem = "A TEM image needs a slice thin enough for electrons to pass through, often below about 100 nm, cut across the layers of the film. Each step must remove material without damaging, contaminating or losing the thin film of interest."
+role = "I prepare cross-sectional TEM samples of semiconductor thin-film samples as part of my Q-Sadhana 2026 internship, under the supervision of Dr Suresha S J. I am also training on the scanning electron microscope."
+methods = []
+learned = [
+  "Planning every step so that the region of interest survives to the end.",
+  "Handling samples only tens of micrometres thick.",
+  "How preparing semiconductor samples for TEM differs from preparing metals for metallography.",
+]
+people = ["Dr Suresha S J — supervisor, MNCF, IISc"]
+not_shown = "Sample names, materials, images and results (facility and user work)."
+link = ""
+image = ""
+schematic = "tem-prep"
+schematic_caption = "The seven steps, in order, from a thin-film sample to an electron-transparent cross-section."
+experience = ["mncf-qurp"]
+events = []
+publications = []
+projects = ["metallography-workflow"]
+
+  [[projects.steps]]
+  name = "Precision cutting"
+  text = "A low-speed diamond saw cuts the sample into small pieces of the required size, with little heat and damage."
+  mistake = "Cutting too fast chips the film and cracks the substrate."
+
+  [[projects.steps]]
+  name = "Face-to-face bonding"
+  text = "Two pieces are glued film side to film side with a thin layer of epoxy (M-Bond 610), clamped and cured on a hot plate. The film ends up protected in the middle of the sandwich."
+  mistake = "A thick or bubbly glue line mills unevenly and can split apart later."
+
+  [[projects.steps]]
+  name = "Mechanical thinning"
+  text = "The sandwich is lapped on diamond lapping films, coarse to fine, on both sides, down to about 30 µm."
+  mistake = "Skipping a grade leaves deep scratches that are still there after ion milling."
+
+  [[projects.steps]]
+  name = "Precision polishing"
+  text = "A precision polishing system (MultiPrep) gives a flat, scratch-free surface with even thickness."
+  mistake = "Uneven thickness makes one side perforate first in the ion mill."
+
+  [[projects.steps]]
+  name = "Mounting on a grid"
+  text = "The thin sample is glued onto a 3 mm TEM support grid, so it can be handled and fits the ion mill and the TEM holder."
+  mistake = "Glue spreading over the region of interest."
+
+  [[projects.steps]]
+  name = "Argon ion milling"
+  text = "Low-angle argon ion beams (Gatan PIPS II) thin the centre until it becomes electron transparent; the last steps use low energy to limit damage."
+  mistake = "Too high an energy or angle at the end leaves a damaged, amorphous surface layer."
+
+  [[projects.steps]]
+  name = "Plasma cleaning"
+  text = "A plasma cleaner removes hydrocarbon contamination just before the sample goes into the TEM."
+  mistake = "Skipping it: contamination builds up under the electron beam and blurs the image."
+
+
+[[projects]]
 id = "clad-geometry"
 show = true
 kind = ""
@@ -169,10 +236,14 @@ status = "ongoing"
 status_text = "Final review; the repository becomes public when complete. Numbers are shown only after the final check."
 dates = ""
 summary = "Predicts single-track clad geometry (height, width, depth, dilution) in powder-fed laser DED from process parameters, comparing physics-based baselines with Gaussian-process regression on public data (IN625, Hastelloy X, 316L)."
-problem = ""
+problem = "The shape of a single clad track (its width, height, depth and dilution) decides whether tracks can be stacked into a sound part. Finding good process parameters by trial builds takes time and material. This project asks how well published data and simple models can predict the track shape from the process parameters."
 role = "I defined the question, chose the public dataset and the methods, set the validation rules and approved each stage."
 methods = []
-learned = []
+learned = [
+  "Fixing the validation rules before looking at any result.",
+  "Comparing a simple physics-based baseline with a data-driven model, instead of trusting the model alone.",
+  "Reviewing AI-written code through automated tests and stage-by-stage checks.",
+]
 people = []
 not_shown = ""
 link = ""
@@ -222,13 +293,17 @@ kind = "Undergraduate major project"
 title = "Additive Manufacturing of Maraging Steel Using Directed Energy Deposition (DED) and AI Integration for Prediction of Failure"
 short_title = "DED of maraging steel (undergraduate major project)"
 status = "completed"
-status_text = "Completed."
+status_text = ""                                  # the badge alone ("completed")
 dates = "Jan 2026 – Jun 2026"
 summary = "A team project at Ramaiah Institute of Technology, with fabrication at IISc, on laser DED of 18Ni300 maraging steel: literature review, powder procurement, funding proposal and test builds."
-problem = ""
+problem = "Building 18Ni300 maraging steel by laser DED needs a plan before the first track is laid: what is already known, which powder to use, and how to fund and schedule the builds on a shared research system."
 role = "Team leader (four students); guide Dr C. Siddaraju."
 methods = []
-learned = []
+learned = [
+  "Leading a team of four from the literature review to the first builds.",
+  "Writing a funding proposal that won the Undergraduate Research Seed Grant.",
+  "Planning experiments around time on a shared research machine.",
+]
 people = ["Dr C. Siddaraju — guide, Ramaiah Institute of Technology"]
 not_shown = "The project report and its AI part."
 link = ""
@@ -273,13 +348,17 @@ kind = "Undergraduate mini project"
 title = "Effects of Heat Treatment on Microstructure and Hardness of EN24 Steel"
 short_title = "EN24 heat treatment (undergraduate mini project)"
 status = "completed"
-status_text = "Completed."
+status_text = ""                                  # the badge alone ("completed")
 dates = "Mar 2025 – Jul 2025"
 summary = "Heat-treatment behaviour of EN24 steel, studied with TTT-diagram-guided heat treatments, optical metallography and Vickers hardness testing."
-problem = ""
+problem = "The same steel can be soft or hard depending on how it is heated and cooled. This project asked how annealing, normalising, quenching and tempering change the microstructure and hardness of EN24 steel."
 role = "Team leader (four students); guide Dr C. Siddaraju."
 methods = []
-learned = []
+learned = [
+  "Using a TTT diagram to plan heat-treatment paths.",
+  "Preparing and etching steel samples for optical metallography.",
+  "Linking hardness readings to the microstructure seen under the microscope.",
+]
 people = ["Dr C. Siddaraju — guide, Ramaiah Institute of Technology"]
 not_shown = ""
 link = ""
@@ -324,10 +403,14 @@ status = ""
 status_text = ""
 dates = ""
 summary = "The order of steps that turns a built metal part into a measured microstructure, as I use it in my research and projects."
-problem = ""
+problem = "A micrograph is only as good as the sample behind it: heat from cutting, deep scratches or over-etching can create features that are not in the material."
 role = ""
 methods = []
-learned = []
+learned = [
+  "Patience at every grinding and polishing step.",
+  "Checking under the microscope before moving on.",
+  "Being clear about which steps I do hands-on and which data I analyse.",
+]
 people = []
 not_shown = ""
 link = ""
@@ -337,7 +420,7 @@ schematic_caption = "The ten steps, in order, from a built part to a measured mi
 experience = ["ltrs", "mncf-qurp"]
 events = []
 publications = []
-projects = ["lded-preheat", "major-project-ded", "mini-project-en24"]
+projects = ["lded-preheat", "major-project-ded", "mini-project-en24", "tem-prep"]
 
   [[projects.steps]]
   name = "Sectioning (EDM or abrasive cut-off)"
@@ -398,6 +481,25 @@ projects = ["lded-preheat", "major-project-ded", "mini-project-en24"]
 # ============================================================================
 
 [[experience]]
+id = "mncf-qurp"
+short = "Q-Sadhana intern, MNCF, CeNSE, IISc"
+role = "Q-Sadhana intern"
+place = "Micro and Nano Characterization Facility (MNCF), Centre for Nano Science and Engineering (CeNSE), IISc Bengaluru"
+supervisor = "Dr Suresha S J"
+programme = "Q-Sadhana 2026 internship, supported by the Quantum Research Park (QuRP), FSID, IISc (six months)"
+start = "Dec 2026"
+end = ""
+text = [
+  "Cross-sectional TEM sample preparation of semiconductor thin-film samples: precision cutting with a low-speed diamond saw, face-to-face epoxy bonding, mechanical thinning and polishing to about 30 µm, mounting on a TEM grid, argon ion milling to electron transparency, and plasma cleaning.",
+  "Hands-on SEM training on a ZEISS field-emission SEM.",
+]
+projects = ["tem-prep", "metallography-workflow"]
+events = []
+image = ""
+schematic = "tem"
+schematic_caption = "A transmission electron microscope, in principle: electrons pass through lenses and a very thin specimen, and the image forms on a screen or camera."
+
+[[experience]]
 id = "ltrs"
 short = "Research intern, LTRS, IISc"
 role = "Research intern"
@@ -407,32 +509,14 @@ programme = ""
 start = "Oct 2024"
 end = ""
 text = [
-  "Current work: laser directed energy deposition of maraging steel, through experiments, metallography and thermal process simulation.",
-  "Earlier, Oct 2024 – Dec 2025: I assisted shock-wave deformation studies of AA7075 aluminium alloy, with specimen preparation and processing of digital image correlation (DIC) strain data. I also built an Abaqus/Explicit model.",
+  "Current work: laser directed energy deposition of 18Ni300 maraging steel: experiments, metallography and thermal process simulation; writing the paper as first author.",
+  "Earlier, Oct 2024 – Dec 2025: assisted shock-wave deformation studies of AA7075 aluminium alloy (specimen preparation, processing of digital image correlation strain data) and built an Abaqus/Explicit model.",
 ]
 projects = ["lded-preheat", "metallography-workflow"]
 events = ["aiml-workshop", "narasaiah-lecture", "open-day-2026"]
 image = ""
 schematic = "xrd"
 schematic_caption = "X-ray diffraction, in principle: X-rays meet the sample at an angle θ; the detector records the diffracted beam at 2θ."
-
-[[experience]]
-id = "mncf-qurp"
-short = "QuRP internship, MNCF, CeNSE, IISc"
-role = "QuRP intern"
-place = "Materials Bay, Micro and Nano Characterization Facility (MNCF), Centre for Nano Science and Engineering (CeNSE), IISc Bengaluru"
-supervisor = "Dr Suresha S J"
-programme = "Quantum Research Park (QuRP) internship, backed by the Government of Karnataka (six months)"
-start = "Dec 2026"
-end = ""
-text = [
-  "TEM sample preparation; SEM operation training; exposure to focused ion beam (FIB) work.",
-]
-projects = ["metallography-workflow"]
-events = []
-image = ""
-schematic = "tem"
-schematic_caption = "A transmission electron microscope, in principle: electrons pass through lenses and a very thin specimen, and the image forms on a screen or camera."
 
 [[experience]]
 id = "pallakki"
@@ -454,6 +538,18 @@ image = ""
 # ============================================================================
 #  EDUCATION
 # ============================================================================
+
+[[education]]
+id = "ku-leuven"
+degree = "Master of Materials Engineering (incoming)"
+place = "KU Leuven, Belgium"
+start = "Sep 2027"
+end = ""                                          # only a start: shown as "From Sep 2027"
+details = []
+coursework = []
+guide = ""
+projects = []
+image = ""
 
 [[education]]
 id = "be-mech"
@@ -569,7 +665,7 @@ image = "placeholder"
 kind = "award"
 title = "Best Experiment Award"
 by = "IISc Open Day 2026, Department of Materials Engineering, Indian Institute of Science"
-date = "7 March 2026"
+date = "7 Mar 2026"
 note = "Team demonstration of a surface-tension experiment."
 events = ["open-day-2026"]
 image = ""
@@ -578,7 +674,7 @@ image = ""
 kind = "award"
 title = "3rd place, Hands-on UAV Systems, Mission Planning and AI-based Swarm Drones Workshop (\"DroneX\")"
 by = "Ramaiah University of Applied Sciences"
-date = "2026"
+date = "Mar 2026"
 note = "Team MSRIT; built and flew an FPV drone and a Pixhawk-based autonomous drone."
 events = ["uav-workshop"]
 image = ""
@@ -620,7 +716,7 @@ image = "placeholder"
 id = "narasaiah-lecture"
 show = true
 date = "Oct 2026"
-title = "S. V. Narasaiah Memorial Lecture by Prof. B. S. Murty (Director, IIT Hyderabad)"
+title = "Lecture by Prof. B. S. Murty (Director, IIT Hyderabad)"
 where = "IISc"
 part = "Attended"
 image = ""
@@ -664,7 +760,7 @@ image = ""
 [[events]]
 id = "uav-workshop"
 show = true
-date = "2026"
+date = "Mar 2026"
 title = "Hands-on UAV Systems and AI Swarm Drones Workshop"
 where = "Ramaiah University of Applied Sciences"
 part = "Team, 3rd place"
@@ -717,7 +813,7 @@ image = ""
 
 
 # ============================================================================
-#  SKILLS — level: hands-on | data analysis | intermediate | learning
+#  SKILLS — level: hands-on | in training | data analysis | intermediate | learning
 #  Only claim a level you can show in an interview.
 # ============================================================================
 
@@ -725,9 +821,17 @@ image = ""
 group = "Hands-on"
 level = "hands-on"
 items = [
+  "Metallographic preparation (EDM sectioning, mounting, grinding, polishing, etching)",
   "Optical microscopy",
-  "Metallographic preparation (EDM sectioning, grinding, polishing, etching)",
-  "Vickers hardness testing",
+  "Vickers and micro-Vickers hardness testing",
+]
+
+[[skills]]
+group = "Hands-on, in training (MNCF, IISc)"
+level = "in training"
+items = [
+  "Cross-sectional TEM sample preparation: low-speed diamond saw (Buehler IsoMet), epoxy bonding (M-Bond 610), lapping and polishing (Allied MultiPrep), argon ion milling (Gatan PIPS II), plasma cleaning (Fischione NanoClean)",
+  "Scanning electron microscopy (ZEISS field-emission SEM)",
 ]
 
 [[skills]]
@@ -805,6 +909,10 @@ name = "Suresha S J"
 url = "https://mncf.cense.iisc.ac.in/people/dr-suresha/"
 
 [[official_links]]
+name = "KU Leuven"                                 # opened 20 Dec 2026
+url = "https://www.kuleuven.be/english/kuleuven/"
+
+[[official_links]]
 name = "Ramaiah Institute of Technology"
 url = "https://msrit.edu/"
 
@@ -871,6 +979,8 @@ nav_publications = "Publications"
 nav_awards = "Awards & events"
 nav_about = "About"
 now = "Now"
+next = "Next"
+from_date = "From"
 read_more = "Read more"
 strip_heading = "From powder to part"
 projects_heading = "Research & projects"

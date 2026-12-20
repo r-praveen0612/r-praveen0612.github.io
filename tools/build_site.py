@@ -57,15 +57,16 @@ LDED_PARTS = (('laser', 'Laser'), ('nozzle', 'Nozzle'), ('powder', 'Powder strea
 # A drawing that has a moving version: drawing name -> script in assets/js (without .js)
 INTERACTIVES = {'lded-head': 'lded3d'}
 STORIES = ('story',)                   # drawings with a scroll story instead (P3)
-PICKS = ('bead', 'ttt', 'workflow')     # drawings with a "pick a part" version (pick.js); P6 steps through
+PICKS = ('bead', 'ttt', 'workflow', 'tem-prep')   # drawings with a "pick a part" version (pick.js)
+STEP_DRAWINGS = ('workflow', 'tem-prep')          # of these, the ones that step through numbered steps (P6, P7)
 PRIVATE_TERMS = Path(os.environ.get('SITE_PRIVATE_TERMS', r'C:\Website_Content\_tools\private_terms.txt'))
 
 # ------------------------------------------------------- allowed values ----
 PROJECT_STATUS = ('ongoing', 'completed', 'planned')                 # or "" = no badge
 PUB_STATUS = ('published', 'under review', 'in preparation')       # also the order on the page
 AWARD_KINDS = ('award', 'grant', 'membership')
-SKILL_LEVELS = ('hands-on', 'data analysis', 'intermediate', 'learning')
-SCHEMATICS = ('lded-head', 'bead', 'story', 'ttt', 'workflow')          # drawings for project pages
+SKILL_LEVELS = ('hands-on', 'in training', 'data analysis', 'intermediate', 'learning')
+SCHEMATICS = ('lded-head', 'bead', 'story', 'ttt', 'workflow', 'tem-prep')   # drawings for project pages
 ENTRY_SCHEMATICS = ('xrd', 'tem')                                     # drawings for experience entries
 LINK_NAMES = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'orcid': 'ORCID',
               'scholar': 'Google Scholar', 'researchgate': 'ResearchGate'}
@@ -80,7 +81,7 @@ SUB_BLOCKS = ('details', 'steps', 'explore')                                  # 
 
 LABEL_KEYS = (
     'skip', 'menu', 'nav_projects', 'nav_experience', 'nav_education', 'nav_publications',
-    'nav_awards', 'nav_about', 'now', 'read_more', 'strip_heading', 'projects_heading',
+    'nav_awards', 'nav_about', 'now', 'next', 'from_date', 'read_more', 'strip_heading', 'projects_heading',
     'experience_heading', 'education_heading', 'publications_heading', 'awards_events_heading',
     'awards_heading', 'memberships_heading', 'events_heading', 'about_heading', 'about_card_heading',
     'interests_heading', 'mentors_heading', 'skills_heading', 'languages_heading', 'behind_heading',
@@ -98,7 +99,7 @@ LABEL_KEYS = (
 # Every key each section may contain. A key not listed here is a spelling mistake.
 KEYS = {
     'site': {'url', 'language', 'title', 'home_title', 'description', 'og_image_alt', 'updated'},
-    'profile': {'name', 'headline', 'now', 'location', 'email', 'cv_file', 'photo', 'affiliation',
+    'profile': {'name', 'headline', 'now', 'next', 'location', 'email', 'cv_file', 'photo', 'affiliation',
                 'alumni_of', 'about', 'interests', 'mentors', 'languages', 'behind_work'},
     'home': {'featured_project'},
     'links': set(LINK_NAMES),
@@ -401,8 +402,6 @@ def check(cfg):
         where = block_name('projects', i, p)
         if p.get('status', '') not in PROJECT_STATUS + ('',):
             E.append(f'{where}: status "{p["status"]}" must be one of {", ".join(PROJECT_STATUS)} or ""')
-        if p.get('status') and not p.get('status_text'):
-            E.append(f'{where}: a status needs status_text (one sentence next to the badge)')
         if p.get('schematic', '') not in SCHEMATICS + ('',):
             E.append(f'{where}: schematic must be one of {", ".join(SCHEMATICS)} or ""')
         if p.get('schematic') and not p.get('schematic_caption'):
@@ -797,10 +796,17 @@ def svg_ttt(note):
     return svg_doc(640, 572, b)
 
 
-def svg_workflow(steps, note):
-    """P6: the steps, in order, from a built part to a measured microstructure."""
+# The numbered-step drawings: (index of the first step, heading, colour) for each group of steps.
+STEP_GROUPS = {
+    'workflow': ((0, 'Preparation', 'bronze'), (5, 'Characterisation', 'blue')),        # P6: steps 1-5 and 6-10
+    'tem-prep': ((0, 'Mechanical preparation', 'bronze'), (5, 'Final thinning', 'blue')),   # P7: steps 1-5 and 6-7
+}
+
+
+def svg_workflow(steps, note, groups=STEP_GROUPS['workflow']):
+    """P6 and P7: numbered steps, in order (P6: from a built part to a measured microstructure;
+    P7: from a thin-film sample to an electron-transparent cross-section)."""
     b, y = [], 46
-    groups = ((0, 'Preparation', 'bronze'), (5, 'Characterisation', 'blue'))   # steps 1-5 and 6-10
     centres = []
     for i, st in enumerate(steps):
         for start, heading, _ in groups:
@@ -824,11 +830,11 @@ def svg_workflow(steps, note):
     return svg_doc(640, y + 40, b)
 
 
-def svg_workflow_card(steps, note):
-    """P6, small version for the project card: the same steps in two columns
-    (1-5 preparation left, 6-10 characterisation right), so the words stay readable when small."""
+def svg_workflow_card(steps, note, groups=STEP_GROUPS['workflow']):
+    """P6 and P7, small version for the project card: the same steps in two columns
+    (first group left, second group right), so the words stay readable when small."""
     b = []
-    for col, (start, heading, colour) in enumerate(((0, 'Preparation', 'bronze'), (5, 'Characterisation', 'blue'))):
+    for col, (start, heading, colour) in enumerate(groups):
         x = 34 + col * 312                                   # left edge of this column
         b.append(txt(x - 12, 44, heading, 'mut mono', 19))
         for j, st in enumerate(steps[start:start + 5]):
@@ -909,9 +915,9 @@ def schematic_svgs(cfg):
             out[k] = svg_story(note)
         elif k == 'ttt':
             out[k] = svg_ttt(note)
-        elif k == 'workflow':
-            out[k] = svg_workflow(p.get('steps', []), note)
-            out['workflow-card'] = svg_workflow_card(p.get('steps', []), note)   # small two-column copy for the card
+        elif k in STEP_GROUPS:                       # P6 and P7: numbered steps
+            out[k] = svg_workflow(p.get('steps', []), note, STEP_GROUPS[k])
+            out[f'{k}-card'] = svg_workflow_card(p.get('steps', []), note, STEP_GROUPS[k])   # small two-column copy for the card
     return out
 
 
@@ -1149,6 +1155,20 @@ def badge(status):
     return f'<span class="badge badge--{slug(status)}">{esc(status)}</span>'
 
 
+def status_words(p):
+    """The sentence next to the status badge, if there is one ("" = the badge alone)."""
+    return f' <span>{esc(p["status_text"])}</span>' if p.get('status_text') else ''
+
+
+def study_when(x, L):
+    """Dates of an education entry: 'Aug 2022 – Jun 2026', or 'From Sep 2027' when only the start is known."""
+    if x.get('start') and x.get('end'):
+        return f'{x["start"]} – {x["end"]}'
+    if x.get('start'):
+        return f'{L["from_date"]} {x["start"]}'
+    return x.get('end', '')
+
+
 def span(start, end, present):
     """'Oct 2024' + '' -> 'Oct 2024 – present'."""
     return f'{start} – {end or present}' if start else ''
@@ -1272,7 +1292,7 @@ def scope_svg(svg, scope):
 def pick_items(p):
     """[(key, name, text, common mistake)] for the "pick a part" view, and whether it steps
     through (P6: the steps, each with its common mistake when there is one)."""
-    if p['schematic'] == 'workflow':
+    if p['schematic'] in STEP_DRAWINGS:
         return [(f's{i}', st['name'], st['text'], st.get('mistake', '')) for i, st in enumerate(p.get('steps', []), 1)], True
     return [(d['key'], d['name'], d.get('text', ''), '') for d in p.get('explore', [])], False
 
@@ -1680,13 +1700,13 @@ def journey_html(cfg):
     L, rows = cfg['labels'], []
     for x in cfg['experience']:
         rows.append((month_key(x['start']), 'work', span(x['start'], x.get('end', ''), L['present']),
-                     f'/experience/#{x["id"]}', x['short'], x['place']))
+                     f'/experience/#{x["id"]}', x['short'], x['place'], not x.get('end')))
     for x in cfg['education']:
-        when = f'{x["start"]} – {x["end"]}' if x.get('start') and x.get('end') else ''
-        rows.append((month_key(x.get('start', '')), 'study', when, f'/education/#{x["id"]}', x['degree'], x['place']))
-    rows.sort(key=lambda r: -r[0])
+        rows.append((month_key(x.get('start', '')), 'study', study_when(x, L), f'/education/#{x["id"]}', x['degree'], x['place'], bool(x.get('start')) and not x.get('end')))
+    # current or still to come (a start date but no end date) first, each group newest first
+    rows.sort(key=lambda r: (not r[0] or not r[6], -r[0]))
     items = []
-    for _, kind, when, href, title, place in rows:
+    for _, kind, when, href, title, place, _ in rows:
         date = f'<p class="journey-date">{esc(when)}</p>' if when else ''
         items.append(f'      <li class="journey-item journey-item--{kind}">{date}'
                      f'<h3 class="journey-title"><a href="{href}">{esc(title)}</a></h3>'
@@ -1722,7 +1742,7 @@ def feature_block(p, L):
     lines.append(f'          <h3 class="feature-title"><a href="/projects/{p["id"]}/">{esc(p["short_title"])}</a></h3>')
     lines.append(f'          <p class="feature-summary">{esc(p["summary"])}</p>')
     if p.get('status'):
-        lines.append(f'          <p class="status">{badge(p["status"])} <span>{esc(p["status_text"])}</span></p>')
+        lines.append(f'          <p class="status">{badge(p["status"])}{status_words(p)}</p>')
     lines.append('        </div>\n      </div>')
     return '\n'.join(lines)
 
@@ -1768,6 +1788,8 @@ def home_page(cfg):
     p, L = cfg['profile'], cfg['labels']
     now = (f'      <p class="now"><span class="now-label">{esc(L["now"])}</span> {LINKS(esc(p["now"]))}</p>'
            if p.get('now') else '')
+    if p.get('next'):                                  # where I go next, under the Now line
+        now += (f'\n      <p class="now now--next"><span class="now-label">{esc(L["next"])}</span> {LINKS(esc(p["next"]))}</p>')
     photo = picture(p.get('photo', ''), L, 'hero-photo', 'portrait', '    ', lazy=False)
     main = fill('home', name=esc(p['name']), headline=esc(p['headline']), now=now, photo=photo,
                 hero_class='hero-grid' if photo else 'hero-grid hero-grid--text',   # text only: one column
@@ -1803,7 +1825,7 @@ def project_card(p, L, featured=False, level=2, extra=''):
     lines.append(f'        <h{level} class="card-title"><a href="/projects/{p["id"]}/">{esc(p["short_title"])}</a></h{level}>')
     lines.append(f'        <p class="card-summary">{esc(p["summary"])}</p>')
     if p.get('status'):
-        lines.append(f'        <p class="status">{badge(p["status"])} <span>{esc(p["status_text"])}</span></p>')
+        lines.append(f'        <p class="status">{badge(p["status"])}{status_words(p)}</p>')
     lines.append('        </div>\n      </li>')
     return '\n'.join(lines)
 
@@ -1882,7 +1904,7 @@ def project_page(cfg, i):
     if p.get('status') or p.get('not_shown') or p.get('link'):
         body = []
         if p.get('status'):
-            body.append(f'    <p class="status">{badge(p["status"])} <span>{esc(p["status_text"])}</span></p>')
+            body.append(f'    <p class="status">{badge(p["status"])}{status_words(p)}</p>')
         if p.get('not_shown'):
             body.append(f'    <p class="note prose"><strong>{esc(L["not_shown"])}:</strong> {inline(p["not_shown"])}</p>')
         if p.get('link'):
@@ -1941,7 +1963,7 @@ def experience_page(cfg):
 @own_links
 def education_entry(cfg, x, L):
     lines = [f'        <h2 class="entry-title">{esc(x["degree"])}</h2>', f'        <p class="entry-place">{LINKS(esc(x["place"]))}</p>']
-    when = f'{x["start"]} – {x["end"]}' if x.get('start') and x.get('end') else x.get('start', '') or x.get('end', '')
+    when = study_when(x, L)
     if when:
         lines.append(f'        <p class="entry-meta">{esc(when)}</p>')
     if x.get('details'):
