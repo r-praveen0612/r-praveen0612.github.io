@@ -65,11 +65,17 @@ if ($LASTEXITCODE -ne 0) {
 Write-Host ""
 Write-Host "Changed files (M = changed, ?? = new, D = deleted):"
 $changes = git status --short --untracked-files=all
+$waiting = [int](git rev-list --count origin/main..main)    # commits saved here but not yet on GitHub
 if (-not $changes) {
-    Write-Host "  none - GitHub already has this version. Nothing to do."
-    exit 0
+    if ($waiting -eq 0) {
+        Write-Host "  none - GitHub already has this version. Nothing to do."
+        exit 0
+    }
+    Write-Host "  none, but $waiting saved commit(s) are not on GitHub yet:"
+    git log --oneline origin/main..main | ForEach-Object { Write-Host "    $_" }
+} else {
+    $changes | ForEach-Object { Write-Host "  $_" }
 }
-$changes | ForEach-Object { Write-Host "  $_" }
 
 # 6. Size check: GitHub refuses files over 100 MB; photos should be under about 0.5 MB
 $tooBig = $false
@@ -94,12 +100,14 @@ if (-not $Apply) {
     exit 0
 }
 
-# 7. Commit and upload (only the branch main; never --all)
-if (-not $Message) { $Message = Read-Host "Short description of this change" }
-if (-not $Message) { $Message = "Update website" }
-git add -A
-git commit -m $Message
-if ($LASTEXITCODE -ne 0) { Write-Host "STOP: commit failed (see the lines above)." -ForegroundColor Red; exit 1 }
+# 7. Commit (if anything changed) and upload (only the branch main; never --all)
+if ($changes) {
+    if (-not $Message) { $Message = Read-Host "Short description of this change" }
+    if (-not $Message) { $Message = "Update website" }
+    git add -A
+    git commit -m $Message
+    if ($LASTEXITCODE -ne 0) { Write-Host "STOP: commit failed (see the lines above)." -ForegroundColor Red; exit 1 }
+}
 git push origin main
 if ($LASTEXITCODE -ne 0) { Write-Host "STOP: upload failed. Check the internet connection, then run:  git push origin main" -ForegroundColor Red; exit 1 }
 Write-Host ""

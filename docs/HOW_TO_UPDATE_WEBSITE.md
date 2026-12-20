@@ -24,7 +24,7 @@ You need: the laptop (Windows, Git for Windows, Python 3.11 or newer), a text ed
 2. downloads the newest copy from GitHub (`git pull`);
 3. checks `site.toml` and rebuilds the pages;
 4. lists the changed files and warns about files that are too big;
-5. only with `-Apply`: saves a commit and uploads the branch `main` to GitHub.
+5. only with `-Apply`: saves a commit and uploads the branch `main` to GitHub (it also uploads commits that were saved earlier but not uploaded yet; the preview lists them as "saved commit(s) are not on GitHub yet").
 
 ### 0.3 Every change, step by step (about 5 minutes)
 Run each line separately in PowerShell.
