@@ -195,8 +195,8 @@
     var big = document.createElement('img');
     var cap = document.createElement('figcaption');
     bigFig.appendChild(big); bigFig.appendChild(cap);
-    var bar = document.createElement('div');
-    bar.className = 'lightbox-bar';
+    var tools = document.createElement('div');
+    tools.className = 'lightbox-bar';
     var count = document.createElement('p');
     count.className = 'lightbox-count';
     function button(text) {
@@ -205,8 +205,8 @@
       return b;
     }
     var prev = button(first.prev), next = button(first.next), close = button(first.close);
-    bar.appendChild(count); bar.appendChild(prev); bar.appendChild(next); bar.appendChild(close);
-    box.appendChild(bigFig); box.appendChild(bar);
+    tools.appendChild(count); tools.appendChild(prev); tools.appendChild(next); tools.appendChild(close);
+    box.appendChild(bigFig); box.appendChild(tools);
     document.body.appendChild(box);
 
     var group = [], at = 0, opener = null;

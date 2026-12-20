@@ -45,7 +45,7 @@ updated = "Dec 2026"                              # shown in the footer as "Last
 [profile]
 name = "Praveen Radhakrishna"
 headline = "Materials engineer studying how processing shapes microstructure and properties in metals."
-now = "Research intern at IISc Bengaluru (Laboratory for Texture and Related Studies) and Q-Sadhana intern at the Micro and Nano Characterization Facility (MNCF), CeNSE, IISc. Writing my first-author paper on laser DED of maraging steel."
+now = "Research intern at IISc Bengaluru (Laboratory for Texture and Related Studies) and Q-Sadhana intern at the Micro and Nano Characterization Facility (MNCF), CeNSE, IISc. Preparing my first-author journal paper on laser DED of maraging steel."
 next = "Master of Materials Engineering, KU Leuven, from Sep 2027."   # shown under the Now line; "" = not shown
 location = "Bengaluru, India"
 email = "r.praveen0612@gmail.com"                 # shown as text with a copy button, not as a mail link; "" = not shown
@@ -56,7 +56,7 @@ alumni_of = "Ramaiah Institute of Technology"    # for search engines; must also
 
 about = [
   "I am a materials engineer from Bengaluru. I hold a B.E. in Mechanical Engineering from Ramaiah Institute of Technology (2026) and work as a research intern at the Indian Institute of Science (IISc). In September 2027 I begin the Master of Materials Engineering at KU Leuven.",
-  "My work follows one question: how processing shapes microstructure, and how microstructure shapes properties. At the Laboratory for Texture and Related Studies, I study laser directed energy deposition of maraging steel through experiments, metallography and thermal process simulation, and I am writing the paper as first author. At the Micro and Nano Characterization Facility, I am learning cross-sectional TEM sample preparation of semiconductor samples and training on the scanning electron microscope.",
+  "My work follows one question: how processing shapes microstructure, and how microstructure shapes properties. At the Laboratory for Texture and Related Studies, I study laser directed energy deposition of maraging steel through experiments, metallography and thermal process simulation, and I am preparing the paper as first author. At the Micro and Nano Characterization Facility, I am learning cross-sectional TEM sample preparation of semiconductor samples and training on the scanning electron microscope.",
   "Materials engineering draws me because one question links processing, characterisation, simulation, physics, mathematics and data-driven methods, and each answer can be checked against a measurement. I am learning Python to bring data-driven methods into this work. In the longer term, I hope to apply the same process–structure–property approach to semiconductor materials and their processing.",
 ]
 interests = [
@@ -128,17 +128,17 @@ kind = "IISc"
 title = "Substrate preheating in laser DED of 18Ni300 maraging steel on SS304"
 short_title = "L-DED of 18Ni300 on SS304: substrate preheating"
 status = "ongoing"
-status_text = "Ongoing; paper in preparation. Results after publication."
+status_text = "Ongoing: experiments in progress; paper in preparation. Results after publication."
 dates = ""
-summary = "How substrate preheating changes thermal history, microstructure and hardness in laser DED of 18Ni300 maraging steel, supported by a thermal process simulation."
+summary = "How substrate preheating changes thermal history, microstructure and hardness in laser DED of 18Ni300 maraging steel on SS304, studied through experiments and a thermal process simulation in development."
 problem = "In laser DED, each layer is reheated by the next. The condition of the substrate changes this thermal history, and with it the microstructure and hardness of maraging steel."
-role = "I led the student team that planned the study: literature review, powder procurement and the funding proposal. I assisted the L-DED builds on a system set up by senior researchers. Now I continue the study individually at IISc under Prof. Satyam Suwas: sample preparation, optical metallography, analysis, and writing the paper as first author."
+role = "I led the student team that planned the study: literature review, powder procurement and the funding proposal. I assisted the L-DED builds on a system set up by senior researchers. Now I continue the study at IISc under Prof. Satyam Suwas: sectioning, metallographic preparation, optical microscopy, X-ray diffraction analysis and the thermal simulation, and I am preparing the paper as first author."
 methods = [
-  "Powder-fed laser directed energy deposition",
-  "Metallographic preparation and optical microscopy",
-  "X-ray diffraction",
-  "Analysis of SEM, EDS and EBSD data acquired by senior researchers",
-  "Thermal process simulation in Abaqus/Standard (moving heat source, element activation; Python/Fortran toolchain; in development, not yet calibrated or validated)",
+  "Done: powder-fed laser directed energy deposition (builds on a system set up by senior researchers)",
+  "Done: EDM sectioning, metallographic preparation and optical microscopy",
+  "Done: X-ray diffraction (acquired by the facility operator; my analysis in HighScore)",
+  "Planned: micro-Vickers hardness profiles, density and porosity analysis, post-build heat treatment, SEM–EDS",
+  "Thermal-only Abaqus/Standard model (Goldak heat source in a Fortran DFLUX subroutine, progressive element activation, Python pipeline): code-level checks passed; convergence studies pending; not yet calibrated or validated",
 ]
 learned = [
   "How a build's thermal history connects process settings to microstructure.",
@@ -157,8 +157,12 @@ publications = ["lded-paper"]
 projects = ["metallography-workflow", "major-project-ded"]
 
   [[projects.details]]
+  label = "Workflow"
+  text = "Builds → sectioning and metallography → optical microscopy and X-ray diffraction → hardness, density and porosity → post-build heat treatment → SEM–EDS. A thermal simulation runs alongside, to estimate the thermal history of each build."
+
+  [[projects.details]]
   label = "Role and AI use"
-  text = "I made the decisions on the experiments and the analysis. The simulation toolchain was written with AI assistance (Claude Code), and I reviewed and tested it."
+  text = "I make the decisions on the experiments and the analysis. The simulation code was developed with AI coding assistance (Claude Code); the modelling decisions and reviews are mine. AI never creates or changes data values."
 
 
 [[projects]]
@@ -182,7 +186,7 @@ learned = [
 people = ["Dr Suresha S J — supervisor, MNCF, IISc"]
 not_shown = "Sample names, materials, images and results (facility and user work)."
 link = ""
-image = ""
+image = { file = "/assets/photos/temp/tem-grid.jpg", alt = "A round copper TEM grid with a fine hexagonal mesh inside a solid rim, the kind of grid a thinned specimen is mounted on", temporary = true, title = "3 mm copper grid electron microscopy for sample-04", author = "Lilly_M", licence = "CC BY-SA 3.0", source = "https://commons.wikimedia.org/wiki/File:3_mm_copper_grid_electron_microscopy_for_sample-04.jpg", checked = "20 Dec 2026" }
 schematic = "tem-prep"
 schematic_caption = "The seven steps, in order, from a thin-film sample to an electron-transparent cross-section."
 experience = ["mncf-qurp"]
@@ -233,12 +237,18 @@ kind = ""
 title = "Clad geometry from process parameters in laser DED (AI/ML)"
 short_title = "Clad geometry from process parameters (AI/ML)"
 status = "ongoing"
-status_text = "Final review; the repository becomes public when complete. Numbers are shown only after the final check."
+status_text = "Final review; the repository becomes public after the final audit. Numbers are shown only after the final check."
 dates = ""
-summary = "Predicts single-track clad geometry (height, width, depth, dilution) in powder-fed laser DED from process parameters, comparing physics-based baselines with Gaussian-process regression on public data (IN625, Hastelloy X, 316L)."
+summary = "Predicts single-track clad geometry (height, width, depth, clad area, dilution) in powder-fed laser DED from process parameters, comparing physics-based baselines with Gaussian-process regression on public data (IN625, Hastelloy X, 316L)."
 problem = "The shape of a single clad track (its width, height, depth and dilution) decides whether tracks can be stacked into a sound part. Finding good process parameters by trial builds takes time and material. This project asks how well published data and simple models can predict the track shape from the process parameters."
-role = "I defined the question, chose the public dataset and the methods, set the validation rules and approved each stage."
-methods = []
+role = "I selected the project and the dataset from researched options, approved the specification and the validation rules, and decided every stage gate."
+methods = [
+  "Inputs: laser power, scan speed, powder feed rate and beam diameter",
+  "Baselines first: training mean, a combined process parameter, mass balance and a power law",
+  "Gaussian-process regression with the power law as its mean; prediction intervals by the CV+ conformal method",
+  "Validation: grouped 5-fold cross-validation, leave-one-alloy-out, few-shot curves, and a locked test set opened once",
+  "Python (NumPy, pandas, SciPy, scikit-learn, statsmodels), with automated tests",
+]
 learned = [
   "Fixing the validation rules before looking at any result.",
   "Comparing a simple physics-based baseline with a data-driven model, instead of trusting the model alone.",
@@ -253,7 +263,7 @@ schematic_caption = "A single clad track in cross-section. W: width. H: height a
 experience = []
 events = []
 publications = []
-projects = ["lded-preheat"]
+projects = ["lded-preheat", "package-warpage"]
 
   [[projects.details]]
   label = "Data"
@@ -261,7 +271,11 @@ projects = ["lded-preheat"]
 
   [[projects.details]]
   label = "Role and AI use"
-  text = "The code was written with AI assistance (Claude Code). It is checked by automated tests and my stage reviews."
+  text = "AI (Claude Code) assisted with planning, code and documents; it never created or changed a data value. The code is checked by automated tests and my stage reviews."
+
+  [[projects.details]]
+  label = "Limits"
+  text = "Tested on held-out measured tracks from the same machine, powder supplier, size range and substrate. The identity of the \"Hastelloy X\" powder in the dataset is uncertain. A learning project: no novelty is claimed."
 
   # The "pick a part" view of the drawing: one item per measure (key = the part of the drawing).
   # The texts repeat the drawing's caption, item by item.
@@ -284,6 +298,44 @@ projects = ["lded-preheat"]
   key = "dilution"
   name = "Dilution"
   text = "The melted substrate area divided by the whole melted area (clad plus melted substrate)."
+
+
+[[projects]]
+id = "package-warpage"
+show = true
+kind = "AI/ML · simulation"
+title = "Warpage of a chip package on cooling: 2D finite-element model, analytical limits and a surrogate"
+short_title = "Chip-package warpage (in progress)"
+status = "ongoing"
+status_text = "In progress (stage 1); no results yet."
+dates = ""
+summary = "How a layered chip package (die, redistribution layer, mould and carrier) bends as it cools, studied with a 2D finite-element model, classical analytical formulas and a Gaussian-process surrogate. Simulated data only."
+problem = "The layers of a chip package shrink by different amounts when it cools, so the package bends (warpage). Simple analytical formulas estimate this quickly; the project maps where each formula still agrees with a finite-element model."
+role = "I selected the project and decide every stage gate. AI (Claude Code) assists with planning, code and documents."
+methods = [
+  "2D plane-strain thermo-elastic finite-element model of a die, redistribution layer, mould and carrier stack (Python, scikit-fem), verified before use",
+  "Analytical formulas compared with the model: Timoshenko, Suhir, Stoney and lamination theory",
+  "Gaussian-process surrogate with a lamination-theory mean; Sobol sensitivity indices (SALib)",
+]
+learned = []
+people = []
+not_shown = ""
+link = ""
+image = ""
+schematic = "warpage"
+schematic_caption = "A layered chip package: flat at the stress-free temperature, bent after cooling because its layers shrink by different amounts."
+experience = []
+events = ["semix-webinar"]
+publications = []
+projects = ["clad-geometry"]
+
+  [[projects.details]]
+  label = "Data"
+  text = "Simulated only: outputs of the project's own verified model; material inputs are cited published values. No measured data and no IISc data."
+
+  [[projects.details]]
+  label = "Claim, when finished"
+  text = "A verified model and a surrogate tested against held-out simulations; not validated against measurements."
 
 
 [[projects]]
@@ -414,7 +466,7 @@ learned = [
 people = []
 not_shown = ""
 link = ""
-image = "placeholder"
+image = { file = "/assets/photos/temp/materials-microscope.jpg", alt = "An upright ZEISS Axio Imager light microscope with a camera on top, beside a monitor showing a metal microstructure", temporary = true, title = "Axio Imager for Materials Microscopy", author = "ZEISS Microscopy from Germany", licence = "CC BY-SA 2.0", source = "https://commons.wikimedia.org/wiki/File:Axio_Imager_for_Materials_Microscopy_(6908577871).jpg", checked = "20 Dec 2026" }
 schematic = "workflow"
 schematic_caption = "The ten steps, in order, from a built part to a measured microstructure."
 experience = ["ltrs", "mncf-qurp"]
@@ -454,7 +506,7 @@ projects = ["lded-preheat", "major-project-ded", "mini-project-en24", "tem-prep"
 
   [[projects.steps]]
   name = "Micro-Vickers hardness"
-  text = "Profiles across the build (hands-on)."
+  text = "Hardness profiles across a section (hands-on)."
   mistake = "Indents too close to each other or to an edge give wrong readings."
 
   [[projects.steps]]
@@ -495,7 +547,7 @@ text = [
 ]
 projects = ["tem-prep", "metallography-workflow"]
 events = []
-image = ""
+image = { file = "/assets/photos/temp/zeiss-fesem.jpg", alt = "A white ZEISS Gemini field-emission scanning electron microscope: the tall electron column above the sample chamber, with detectors and a sample-transfer arm on the sides", temporary = true, title = "ZEISS GeminiSEM 500 FE-SEM", author = "ZEISS Microscopy from Germany", licence = "CC BY-SA 2.0", source = "https://commons.wikimedia.org/wiki/File:ZEISS_GeminiSEM_500_FE-SEM_(17096075562).jpg", checked = "20 Dec 2026" }
 schematic = "tem"
 schematic_caption = "A transmission electron microscope, in principle: electrons pass through lenses and a very thin specimen, and the image forms on a screen or camera."
 
@@ -509,7 +561,7 @@ programme = ""
 start = "Oct 2024"
 end = ""
 text = [
-  "Current work: laser directed energy deposition of 18Ni300 maraging steel: experiments, metallography and thermal process simulation; writing the paper as first author.",
+  "Current work: laser directed energy deposition of 18Ni300 maraging steel: experiments, metallography and thermal process simulation; preparing the paper as first author.",
   "Earlier, Oct 2024 – Dec 2025: assisted shock-wave deformation studies of AA7075 aluminium alloy (specimen preparation, processing of digital image correlation strain data) and built an Abaqus/Explicit model.",
 ]
 projects = ["lded-preheat", "metallography-workflow"]

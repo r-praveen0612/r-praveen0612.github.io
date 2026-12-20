@@ -66,7 +66,7 @@ PROJECT_STATUS = ('ongoing', 'completed', 'planned')                 # or "" = n
 PUB_STATUS = ('published', 'under review', 'in preparation')       # also the order on the page
 AWARD_KINDS = ('award', 'grant', 'membership')
 SKILL_LEVELS = ('hands-on', 'in training', 'data analysis', 'intermediate', 'learning')
-SCHEMATICS = ('lded-head', 'bead', 'story', 'ttt', 'workflow', 'tem-prep')   # drawings for project pages
+SCHEMATICS = ('lded-head', 'bead', 'story', 'ttt', 'workflow', 'tem-prep', 'warpage')   # drawings for project pages
 ENTRY_SCHEMATICS = ('xrd', 'tem')                                     # drawings for experience entries
 LINK_NAMES = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'orcid': 'ORCID',
               'scholar': 'Google Scholar', 'researchgate': 'ResearchGate'}
@@ -848,6 +848,41 @@ def svg_workflow_card(steps, note, groups=STEP_GROUPS['workflow']):
     return svg_doc(640, 372, b)
 
 
+def svg_warpage(note):
+    """Package warpage in principle: a layered stack, flat at the stress-free temperature,
+    bends after cooling because its layers shrink by different amounts. No sizes, no values."""
+    x0, x1, xc = 70, 470, 270                                  # left end, right end, centre of the stack
+    b = [txt(30, 44, 'At the stress-free temperature', 'mut mono', 19)]
+    # flat stack: mould (with the die inside), redistribution layer (RDL), carrier
+    b += [f'<rect x="{x0}" y="62" width="{x1 - x0}" height="44" rx="4" class="f-green" opacity="0.55"/>',
+          f'<rect x="{xc - 70}" y="74" width="140" height="32" rx="3" class="metal2"/>',
+          f'<rect x="{x0}" y="106" width="{x1 - x0}" height="9" class="f-bronze"/>',
+          f'<rect x="{x0}" y="115" width="{x1 - x0}" height="26" rx="3" class="metal"/>']
+    # labels: spread 30 apart so they never touch; each leader runs from its layer to its label
+    for ax, ay, ly, label in ((x1 + 4, 72, 50, 'Mould'), (xc + 74, 90, 80, 'Die'),
+                              (x1 + 4, 110, 110, 'RDL'), (x1 + 4, 128, 140, 'Carrier')):
+        b += [f'<polyline points="{ax},{ay} {x1 + 24},{ly} {x1 + 32},{ly}" class="ln" stroke-width="1.5"/>',
+              txt(x1 + 38, ly + 7, label, size=21)]
+    # cooling arrow
+    b += [f'<line x1="{xc}" y1="156" x2="{xc}" y2="206" class="s-blue" stroke-width="4" marker-end="url(#arrow-blue)"/>',
+          txt(xc + 18, 190, 'Cooling', 'sub', 22)]
+    b.append(txt(30, 246, 'After cooling: the stack bends (warpage)', 'mut mono', 19))
+    # bent stack: each layer a curved band; the centre rises by the sag
+    sag, top = 46, 306
+
+    def band(y, h, cls, extra=''):
+        return (f'<path d="M{x0} {y} Q{xc} {y - 2 * sag} {x1} {y} L{x1} {y + h} Q{xc} {y + h - 2 * sag} {x0} {y + h} Z" '
+                f'class="{cls}"{extra}/>')
+    b += [band(top, 44, 'f-green', ' opacity="0.55"'), band(top + 44, 9, 'f-bronze'), band(top + 53, 26, 'metal')]
+    # the warpage: height of the centre above the line joining the ends
+    b += [f'<line x1="{x0 - 10}" y1="{top + 79}" x2="{x1 + 10}" y2="{top + 79}" class="dash"/>',
+          f'<line x1="{x1 + 40}" y1="{top + 79 - 4}" x2="{x1 + 40}" y2="{top + 79 - sag + 4}" class="ln" stroke-width="2" '
+          'marker-start="url(#arrow)" marker-end="url(#arrow)"/>',
+          f'<line x1="{xc}" y1="{top + 79 - sag}" x2="{x1 + 50}" y2="{top + 79 - sag}" class="dash"/>',
+          txt(x1 + 58, top + 79 - sag / 2 + 8, 'Warpage', size=22), tag(426, note)]
+    return svg_doc(640, 446, b)
+
+
 # Two drawings for the experience page. They sit in a narrow column next to the text, so they
 # are smaller (480 wide) with bigger letters than the project drawings, to stay readable.
 def svg_xrd(note):
@@ -915,6 +950,8 @@ def schematic_svgs(cfg):
             out[k] = svg_story(note)
         elif k == 'ttt':
             out[k] = svg_ttt(note)
+        elif k == 'warpage':
+            out[k] = svg_warpage(note)
         elif k in STEP_GROUPS:                       # P6 and P7: numbered steps
             out[k] = svg_workflow(p.get('steps', []), note, STEP_GROUPS[k])
             out[f'{k}-card'] = svg_workflow_card(p.get('steps', []), note, STEP_GROUPS[k])   # small two-column copy for the card
