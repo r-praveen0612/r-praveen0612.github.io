@@ -1,0 +1,5 @@
+User-agent: *
+Disallow: /templates/
+Disallow: /tools/
+Disallow: /content/
+Sitemap: https://r-praveen0612.github.io/sitemap.xml

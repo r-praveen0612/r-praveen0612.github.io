@@ -1,0 +1,27 @@
+# Files Git must never record. One pattern per line; lines starting with # are notes.
+
+# Python's own cache files (made automatically when the generator runs)
+__pycache__/
+*.pyc
+
+# Operating-system and editor files
+Thumbs.db
+desktop.ini
+.DS_Store
+.vscode/
+.idea/
+
+# Helper tools used only for checks on the laptop (never part of the site)
+node_modules/
+
+# Claude Code's local settings for this folder
+.claude/
+
+# Files set aside for deletion
+_to_delete/
+
+# Safety net: private working files must never enter this public repository
+*PRIVATE*
+WEBSITE_CONTENT*
+WEBSITE_BUILD_LOG*
+PHOTO_STATUS*

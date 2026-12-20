@@ -1,0 +1,945 @@
+# ============================================================================
+#  site.toml — every word on the website comes from this file.
+#
+#  After a change, rebuild the pages (in PowerShell, from the site folder):
+#      py tools\build_site.py
+#  Only check this file, without writing anything:
+#      py tools\build_site.py --check
+#
+#  Rules (TOML):
+#  - Text goes in "double quotes". A " inside a text is written \" .
+#  - "" (empty) means: not shown on the site. Never delete the whole line.
+#  - A list is written [ "first", "second", ] — one item per line is fine.
+#  - [[projects]] starts one project block; copy a whole block to add one.
+#  - true / false (no quotes) switch something on or off, e.g. show = false.
+#  - Lines starting with # are notes; the site ignores them.
+#  - This repository is PUBLIC: nothing secret or not-yet-public goes here,
+#    not even as an empty or "hidden" value or a note.
+# ============================================================================
+
+[site]
+url = "https://r-praveen0612.github.io"          # no / at the end
+language = "en"
+title = "Praveen Radhakrishna"                    # used in browser tabs and link previews
+home_title = "Praveen Radhakrishna — Materials engineering and metal additive manufacturing"
+description = "Praveen Radhakrishna: materials engineering, metal additive manufacturing (laser DED), characterisation and process simulation. Research intern at IISc, Bengaluru."
+og_image_alt = "Praveen Radhakrishna · Materials engineering · Laser DED, next to a drawing of deposited layers on a substrate"
+updated = "Dec 2026"                              # shown in the footer as "Last updated"
+
+# ----------------------------------------------------------------------------
+#  PICTURES. Every  photo = ...  or  image = ...  line takes one of these:
+#    ""              nothing is shown (no empty box)
+#    "placeholder"   a "Picture to come" drawing
+#    { ... }         a real picture, written as a table in curly brackets.
+#                    The whole { ... } must stay on ONE line (a line break inside it is an error).
+#       Your own photo:
+#         image = { file = "/assets/photos/p4-lab.jpg", alt = "What the photo shows", credit = "Photo: Praveen Radhakrishna" }
+#       A temporary free-to-use picture (until your own arrives), kept in /assets/photos/temp/:
+#         image = { file = "/assets/photos/temp/x.jpg", alt = "...", temporary = true, title = "...", author = "...", licence = "CC BY-SA 4.0", source = "https://commons.wikimedia.org/wiki/File:...", checked = "19 Dec 2026" }
+#  Temporary pictures get a visible "Representative image" caption (with links to the
+#  source page and the licence) and are listed in CREDITS.md automatically.
+#  To swap in your own photo later: replace the whole { ... } with your own photo's table.
+# ----------------------------------------------------------------------------
+
+
+[profile]
+name = "Praveen Radhakrishna"
+headline = "Materials engineering · Metal additive manufacturing · Characterisation · Process simulation — next: semiconductor materials"
+now = "Research intern, IISc Bengaluru (LTRS, Department of Materials Engineering) · QuRP intern, MNCF, CeNSE, IISc"
+location = "Bengaluru, India"
+email = "r.praveen0612@gmail.com"                 # shown as text with a copy button, not as a mail link; "" = not shown
+cv_file = ""                                      # e.g. "/assets/cv/Praveen_Radhakrishna_CV.pdf"; "" = no CV button
+photo = "placeholder"                             # home and About (see PICTURES above)
+affiliation = "Indian Institute of Science"      # for search engines; must also be an official link name
+alumni_of = "Ramaiah Institute of Technology"    # for search engines; must also be an official link name
+
+about = [
+  "I am a mechanical engineering graduate (B.E., Ramaiah Institute of Technology, Bengaluru, 2026) and a research intern at the Indian Institute of Science (IISc), Bengaluru. My research is on laser directed energy deposition (L-DED) of maraging steel: how processing conditions shape thermal history, microstructure and hardness, studied through experiments, metallography and thermal process simulation.",
+  "Materials engineering draws me because one question links processing, characterisation, simulation, physics, mathematics and data-driven methods, and each answer can be checked against a measurement. I am learning Python to bring data-driven methods into this work. Next, I want to apply the same process–structure–property approach to semiconductor materials and their processing.",
+]
+interests = [
+  "Process–structure–property relationships in metals",
+  "Materials characterisation",
+  "Powder-based additive manufacturing",
+  "Thermo-mechanical modelling",
+  "Semiconductor thin films",
+]
+mentors = "I learn from Prof. Satyam Suwas (IISc), Dr Suresha S J (MNCF, IISc) and Dr C. Siddaraju (Ramaiah Institute of Technology), and I remain grateful to the late Prof. K. T. Kashyap, my first research mentor."
+languages = ["English", "Kannada", "Hindi"]
+behind_work = [
+  "Sport: team free-style rope skipping (2nd and 3rd place, KVS Regional Sports Meet 2016).",
+  "Making short science and engineering videos with AI-assisted editing tools.",
+  "Science outreach: Open Day demonstrations for school students.",
+]
+
+
+[home]
+featured_project = "lded-preheat"                 # id of the main project (large card); "" = none
+
+# "From powder to part": the four steps on the home page: label, one line of text (approved 20 Dec 2026)
+# and the projects that belong to it.
+[[strip]]
+label = "Powder"
+text = "Planning laser DED of 18Ni300 maraging steel: literature review, powder procurement, funding proposal and test builds."
+projects = ["major-project-ded"]
+
+[[strip]]
+label = "Part"
+text = "In powder-fed laser DED, each layer is reheated by the next, and the substrate changes this thermal history."
+projects = ["lded-preheat", "clad-geometry"]
+
+[[strip]]
+label = "Structure"
+text = "Sectioning, grinding, polishing and etching turn a built metal part into a measured microstructure."
+projects = ["metallography-workflow"]
+
+[[strip]]
+label = "Property"
+text = "Heat treatment changes microstructure and hardness, measured by optical metallography and Vickers hardness testing."
+projects = ["mini-project-en24"]
+
+
+[links]                                           # full web addresses; "" = not shown
+github = "https://github.com/r-praveen0612"
+linkedin = "https://www.linkedin.com/in/r-praveen0612"
+orcid = "https://orcid.org/0009-0006-9947-1401"
+scholar = ""
+researchgate = ""
+
+
+# ============================================================================
+#  PROJECTS — one [[projects]] block each, in the order shown on the site.
+#  id:          short name for the web address (small letters, digits, -). Never change it.
+#  show:        false = no card and no page.
+#  short_title: shorter name for cards and links; the project page shows the full title.
+#  status:      ongoing | completed | planned | "" (no badge)
+#  problem, learned, people: sections of the project page; empty = section hidden.
+#  schematic:   the labelled drawing on the page: lded-head | bead | story | ttt | workflow | ""
+#  experience, events, publications, projects: ids of related items.
+#  [[projects.details]]: extra "label: text" lines.  [[projects.steps]]: numbered steps.
+# ============================================================================
+
+[[projects]]
+id = "lded-preheat"
+show = true
+kind = "IISc"
+title = "Substrate preheating in laser DED of 18Ni300 maraging steel on SS304"
+short_title = "L-DED of 18Ni300 on SS304: substrate preheating"
+status = "ongoing"
+status_text = "Ongoing; paper in preparation. Results after publication."
+dates = ""
+summary = "How substrate preheating changes thermal history, microstructure and hardness in laser DED of 18Ni300 maraging steel, supported by a thermal process simulation."
+problem = "In laser DED, each layer is reheated by the next. The condition of the substrate changes this thermal history, and with it the microstructure and hardness of maraging steel."
+role = "I led the student team that planned the study: literature review, powder procurement and the funding proposal. I assisted the L-DED builds on a system set up by senior researchers. Now I continue the study individually at IISc under Prof. Satyam Suwas: sample preparation, optical metallography, analysis, and writing the paper as first author."
+methods = [
+  "Powder-fed laser directed energy deposition",
+  "Metallographic preparation and optical microscopy",
+  "X-ray diffraction",
+  "Analysis of SEM, EDS and EBSD data acquired by senior researchers",
+  "Thermal process simulation in Abaqus/Standard (moving heat source, element activation; Python/Fortran toolchain; in development, not yet calibrated or validated)",
+]
+learned = [
+  "How a build's thermal history connects process settings to microstructure.",
+  "Careful metallographic preparation.",
+  "Keeping simulation claims separate: runs, verified, calibrated, validated.",
+]
+people = ["Prof. Satyam Suwas — supervisor, IISc"]
+not_shown = "Values, figures, code and simulation inputs (unpublished IISc work)."
+link = ""
+image = { file = "/assets/photos/temp/lded-nozzles.jpg", alt = "Drawing of four laser cladding nozzle types: a wire feed, a lateral powder nozzle, radially symmetric powder nozzles and a coaxial powder nozzle, each above a melt pool on a workpiece", temporary = true, title = "Laser Cladding nozzle configurations", author = "Materialgeeza", licence = "CC BY-SA 3.0", source = "https://commons.wikimedia.org/wiki/File:Laser_Cladding_nozzle_configurations.jpg", checked = "19 Dec 2026" }
+schematic = "lded-head"
+schematic_caption = "The parts of a laser DED set-up, pulled apart: laser, nozzle, powder stream, melt track, substrate and heater."
+experience = ["ltrs"]
+events = []
+publications = ["lded-paper"]
+projects = ["metallography-workflow", "major-project-ded"]
+
+  [[projects.details]]
+  label = "Role and AI use"
+  text = "I made the decisions on the experiments and the analysis. The simulation toolchain was written with AI assistance (Claude Code), and I reviewed and tested it."
+
+
+[[projects]]
+id = "clad-geometry"
+show = true
+kind = ""
+title = "Clad geometry from process parameters in laser DED (AI/ML)"
+short_title = "Clad geometry from process parameters (AI/ML)"
+status = "ongoing"
+status_text = "Final review; the repository becomes public when complete. Numbers are shown only after the final check."
+dates = ""
+summary = "Predicts single-track clad geometry (height, width, depth, dilution) in powder-fed laser DED from process parameters, comparing physics-based baselines with Gaussian-process regression on public data (IN625, Hastelloy X, 316L)."
+problem = ""
+role = "I defined the question, chose the public dataset and the methods, set the validation rules and approved each stage."
+methods = []
+learned = []
+people = []
+not_shown = ""
+link = ""
+image = ""
+schematic = "bead"
+schematic_caption = "A single clad track in cross-section. W: width. H: height above the substrate. D: depth of melting into the substrate. Dilution: the melted substrate area divided by the whole melted area (clad plus melted substrate)."
+experience = []
+events = []
+publications = []
+projects = ["lded-preheat"]
+
+  [[projects.details]]
+  label = "Data"
+  text = "Feenstra, Molotnikov and Birbilis (2020), Mendeley Data, doi:10.17632/8nxk8f36j7.4, CC BY 4.0. The data are downloaded by script and not stored in the repository."
+
+  [[projects.details]]
+  label = "Role and AI use"
+  text = "The code was written with AI assistance (Claude Code). It is checked by automated tests and my stage reviews."
+
+  # The "pick a part" view of the drawing: one item per measure (key = the part of the drawing).
+  # The texts repeat the drawing's caption, item by item.
+  [[projects.explore]]
+  key = "w"
+  name = "Width (W)"
+  text = "Width of the clad track."
+
+  [[projects.explore]]
+  key = "h"
+  name = "Height (H)"
+  text = "Height of the clad above the substrate."
+
+  [[projects.explore]]
+  key = "d"
+  name = "Depth (D)"
+  text = "Depth of melting into the substrate."
+
+  [[projects.explore]]
+  key = "dilution"
+  name = "Dilution"
+  text = "The melted substrate area divided by the whole melted area (clad plus melted substrate)."
+
+
+[[projects]]
+id = "major-project-ded"
+show = true
+kind = "Undergraduate major project"
+title = "Additive Manufacturing of Maraging Steel Using Directed Energy Deposition (DED) and AI Integration for Prediction of Failure"
+short_title = "DED of maraging steel (undergraduate major project)"
+status = "completed"
+status_text = "Completed."
+dates = "Jan 2026 – Jun 2026"
+summary = "A team project at Ramaiah Institute of Technology, with fabrication at IISc, on laser DED of 18Ni300 maraging steel: literature review, powder procurement, funding proposal and test builds."
+problem = ""
+role = "Team leader (four students); guide Dr C. Siddaraju."
+methods = []
+learned = []
+people = ["Dr C. Siddaraju — guide, Ramaiah Institute of Technology"]
+not_shown = "The project report and its AI part."
+link = ""
+image = { file = "/assets/photos/temp/metal-powder.jpg", alt = "A heap of grey metal powder with two small 3D-printed metal lattice cubes and a paper clip for scale", temporary = true, title = "Material properties of metal powders for use in additive manufacturing", author = "National Institute of Standards and Technology (NIST)", licence = "Public domain", source = "https://commons.wikimedia.org/wiki/File:Material_properties_of_metal_powders_for_use_in_additive_manufacturing_(7251416212).jpg", checked = "19 Dec 2026" }
+schematic = "story"
+schematic_caption = "The project in four steps: literature review, powder procurement, funding proposal, test builds."
+experience = []
+events = []
+publications = []
+projects = ["lded-preheat", "metallography-workflow"]
+
+  [[projects.details]]
+  label = "Seed grant"
+  text = "Undergraduate Research Seed Grant, Ramaiah Institute of Technology, 2025–26 (team leader)."
+
+  # The scroll story in place of the drawing (one picture per step); lines approved 20 Dec 2026.
+  [[projects.explore]]
+  key = "s1"
+  name = "Literature review"
+  text = "Reading published work on laser DED of maraging steel to plan the study."
+
+  [[projects.explore]]
+  key = "s2"
+  name = "Powder procurement"
+  text = "Sourcing 18Ni300 maraging steel powder for the builds."
+
+  [[projects.explore]]
+  key = "s3"
+  name = "Funding proposal"
+  text = "Writing the proposal for the Undergraduate Research Seed Grant, Ramaiah Institute of Technology, 2025–26, as team leader."
+
+  [[projects.explore]]
+  key = "s4"
+  name = "Test builds"
+  text = "First laser DED builds at IISc, on a system set up by senior researchers."
+
+
+[[projects]]
+id = "mini-project-en24"
+show = true
+kind = "Undergraduate mini project"
+title = "Effects of Heat Treatment on Microstructure and Hardness of EN24 Steel"
+short_title = "EN24 heat treatment (undergraduate mini project)"
+status = "completed"
+status_text = "Completed."
+dates = "Mar 2025 – Jul 2025"
+summary = "Heat-treatment behaviour of EN24 steel, studied with TTT-diagram-guided heat treatments, optical metallography and Vickers hardness testing."
+problem = ""
+role = "Team leader (four students); guide Dr C. Siddaraju."
+methods = []
+learned = []
+people = ["Dr C. Siddaraju — guide, Ramaiah Institute of Technology"]
+not_shown = ""
+link = ""
+image = { file = "/assets/photos/temp/vickers-indenter.jpg", alt = "Close-up of the pyramid-shaped diamond tip of a Vickers hardness tester", temporary = true, title = "Vickers anvil diamons", author = "R. Tanaka", licence = "CC BY 3.0", source = "https://commons.wikimedia.org/wiki/File:Vickers_anvil_diamons.jpg", checked = "19 Dec 2026" }
+schematic = "ttt"
+schematic_caption = "Heat-treatment paths on a textbook time–temperature–transformation (TTT) diagram: anneal, normalise, quench, temper. Schematic — not EN24 data."
+schematic_tag = "Schematic — not EN24 data"         # the mark in the drawing's corner (default: the label "schematic")
+experience = []
+events = []
+publications = []
+projects = ["metallography-workflow"]
+
+  # The "pick a path" view of the drawing (key = the path in the drawing); lines approved 20 Dec 2026.
+  [[projects.explore]]
+  key = "anneal"
+  name = "Anneal"
+  text = "Slow cooling, usually in the furnace: the steel transforms at high temperature into a soft structure."
+
+  [[projects.explore]]
+  key = "normalise"
+  name = "Normalise"
+  text = "Cooling in still air: faster than annealing, so the structure is finer and a little harder."
+
+  [[projects.explore]]
+  key = "quench"
+  name = "Quench"
+  text = "Very fast cooling, for example in water or oil: the path misses the transformation curves and martensite forms, hard but brittle."
+
+  [[projects.explore]]
+  key = "temper"
+  name = "Temper"
+  text = "Reheating the quenched steel below A1 and holding it: the martensite becomes tougher, with some loss of hardness."
+
+
+[[projects]]
+id = "metallography-workflow"
+show = true
+kind = "Method"
+title = "Metallographic sample preparation and characterisation workflow"
+short_title = "Metallographic sample preparation and characterisation"
+status = ""
+status_text = ""
+dates = ""
+summary = "The order of steps that turns a built metal part into a measured microstructure, as I use it in my research and projects."
+problem = ""
+role = ""
+methods = []
+learned = []
+people = []
+not_shown = ""
+link = ""
+image = "placeholder"
+schematic = "workflow"
+schematic_caption = "The ten steps, in order, from a built part to a measured microstructure."
+experience = ["ltrs", "mncf-qurp"]
+events = []
+publications = []
+projects = ["lded-preheat", "major-project-ded", "mini-project-en24"]
+
+  [[projects.steps]]
+  name = "Sectioning (EDM or abrasive cut-off)"
+  text = "Cut without heating or deforming the area of interest."
+  mistake = "Cutting too fast or without coolant heats the cut face and changes the microstructure."
+
+  [[projects.steps]]
+  name = "Mounting (when needed)"
+  text = "Hold small or thin sections for grinding."
+  mistake = "Gaps between sample and mount trap abrasive and liquid, which later smear the surface."
+
+  [[projects.steps]]
+  name = "Grinding"
+  text = "SiC papers, coarse to fine, to a flat surface."
+  mistake = "Skipping a paper grade, or not turning the sample 90° between grades, leaves deep scratches."
+
+  [[projects.steps]]
+  name = "Polishing"
+  text = "Diamond suspension, then a final fine polish, to a scratch-free mirror surface."
+  mistake = "Too much pressure or a dirty cloth adds new scratches and rounds the edges."
+
+  [[projects.steps]]
+  name = "Etching"
+  text = "For example nital for steels, to reveal grain boundaries, melt pools and substructure."
+  mistake = "Over-etching hides fine detail: etch briefly, check under the microscope, repeat if needed."
+
+  [[projects.steps]]
+  name = "Optical microscopy"
+  text = "Melt-pool and substructure morphology (hands-on)."
+  mistake = "Judging the structure from one field of view: look across the whole section first."
+
+  [[projects.steps]]
+  name = "Micro-Vickers hardness"
+  text = "Profiles across the build (hands-on)."
+  mistake = "Indents too close to each other or to an edge give wrong readings."
+
+  [[projects.steps]]
+  name = "X-ray diffraction"
+  text = "Phases; texture measurements (pole figures) at IISc."
+  mistake = "A sample that is not flat, or not at the right height, shifts the peaks."
+
+  [[projects.steps]]
+  name = "SEM and EDS"
+  text = "Morphology and composition (data analysis; instruments operated by others)."
+  mistake = "A non-conductive mount without a coating charges up and blurs the image."
+
+  [[projects.steps]]
+  name = "EBSD"
+  text = "Grain orientation and texture maps (data analysis, TSL OIM)."
+  mistake = "Any damage left from polishing weakens the patterns: EBSD needs the best final polish."
+
+
+# ============================================================================
+#  EXPERIENCE — in the order shown. end = "" shows "present".
+#  id: for links (experience/#id). short: the name used in links from other pages.
+#  projects, events: ids of related items.
+#  schematic: a labelled drawing ("xrd" or "tem") shown when image = "" ; a real photo replaces it.
+# ============================================================================
+
+[[experience]]
+id = "ltrs"
+short = "Research intern, LTRS, IISc"
+role = "Research intern"
+place = "Laboratory for Texture and Related Studies (LTRS), Department of Materials Engineering, IISc Bengaluru"
+supervisor = "Prof. Satyam Suwas"
+programme = ""
+start = "Oct 2024"
+end = ""
+text = [
+  "Current work: laser directed energy deposition of maraging steel, through experiments, metallography and thermal process simulation.",
+  "Earlier, Oct 2024 – Dec 2025: I assisted shock-wave deformation studies of AA7075 aluminium alloy, with specimen preparation and processing of digital image correlation (DIC) strain data. I also built an Abaqus/Explicit model.",
+]
+projects = ["lded-preheat", "metallography-workflow"]
+events = ["aiml-workshop", "narasaiah-lecture", "open-day-2026"]
+image = ""
+schematic = "xrd"
+schematic_caption = "X-ray diffraction, in principle: X-rays meet the sample at an angle θ; the detector records the diffracted beam at 2θ."
+
+[[experience]]
+id = "mncf-qurp"
+short = "QuRP internship, MNCF, CeNSE, IISc"
+role = "QuRP intern"
+place = "Materials Bay, Micro and Nano Characterization Facility (MNCF), Centre for Nano Science and Engineering (CeNSE), IISc Bengaluru"
+supervisor = "Dr Suresha S J"
+programme = "Quantum Research Park (QuRP) internship, backed by the Government of Karnataka (six months)"
+start = "Dec 2026"
+end = ""
+text = [
+  "TEM sample preparation; SEM operation training; exposure to focused ion beam (FIB) work.",
+]
+projects = ["metallography-workflow"]
+events = []
+image = ""
+schematic = "tem"
+schematic_caption = "A transmission electron microscope, in principle: electrons pass through lenses and a very thin specimen, and the image forms on a screen or camera."
+
+[[experience]]
+id = "pallakki"
+short = "NDT intern, Pallakki NDT Centre of Excellence"
+role = "Non-destructive testing intern"
+place = "Pallakki NDT Centre of Excellence, Bengaluru"
+supervisor = ""
+programme = ""
+start = "Aug 2025"
+end = "Sep 2025"
+text = [
+  "Exposure to ultrasonic, magnetic-particle, liquid-penetrant and radiographic testing of aerospace-grade components.",
+]
+projects = []
+events = []
+image = ""
+
+
+# ============================================================================
+#  EDUCATION
+# ============================================================================
+
+[[education]]
+id = "be-mech"
+degree = "B.E. Mechanical Engineering"
+place = "Ramaiah Institute of Technology, Bengaluru"
+start = "Aug 2022"
+end = "Jun 2026"
+details = [
+  "CGPA 8.91/10",
+  "Project work (14 credits): grade O (highest)",
+]
+coursework = [
+  "Material Science and Metallurgy",
+  "Mechanics of Materials",
+  "Heat Transfer",
+  "Basic Thermodynamics",
+  "Finite Element Analysis",
+  "Foundry Technology",
+  "Materials Testing Laboratory",
+  "Multivariate Calculus and Differential Equations",
+]
+guide = "Dr C. Siddaraju"
+projects = ["major-project-ded", "mini-project-en24"]
+image = "placeholder"
+
+[[education]]
+id = "class-12"
+degree = "Class 12"
+place = "Kendriya Vidyalaya ASC, Bengaluru"
+start = ""
+end = ""
+details = []
+coursework = []
+guide = ""
+projects = []
+image = ""
+
+
+# ============================================================================
+#  PUBLICATIONS — newest first within each status.
+#  status:  published | under review | in preparation
+#  authors: exactly as published; my_name below is shown in bold.
+#  doi:     only the DOI itself (starts with 10.), without https://doi.org/
+#  description: used instead of a title when there is no title yet.
+# ============================================================================
+
+[publications_page]
+my_name = "R. Praveen"
+name_note = "Publications appear under R. Praveen, the name form I use for work done in India."
+
+[[publications]]
+id = "dendrite-review"
+status = "published"
+type = "Book chapter"
+authors = "K. T. Kashyap, C. Siddaraju, H. Shukla, R. Praveen"
+title = "Dendrite Growth Theories in Crystalline Solids: A Review"
+description = ""
+venue = "Applied Research in Engineering Sciences"
+editors = "N. V. R. Naidu et al."
+details = "pp. 606–612. CRC Press / Taylor & Francis"
+year = "2026"
+doi = "10.1201/9781003771104-98"
+link = ""
+summary = "A structured review of post-nucleation dendrite growth theories (constitutional supercooling, Mullins–Sekerka instability, classical growth models)."
+
+[[publications]]
+id = "lost-foam"
+status = "published"
+type = "Journal article"
+authors = "K. T. Kashyap, C. Siddaraju, R. Praveen, M. S. Dheeraj, L. Nahar"
+title = "Lost Foam Casting of Aluminium Alloys"
+description = ""
+venue = "Indian Foundry Journal"
+editors = ""
+details = "70(12), December 2024"
+year = "2024"
+doi = ""
+link = ""
+summary = ""
+
+[[publications]]
+id = "lded-paper"
+status = "in preparation"
+type = "Journal article"
+authors = ""
+title = ""
+description = "First-author journal article on laser DED of 18Ni300 maraging steel under substrate preheating."
+venue = ""
+editors = ""
+details = ""
+year = ""
+doi = ""
+link = ""
+summary = ""
+
+
+# ============================================================================
+#  AWARDS AND MEMBERSHIPS — kind: award | grant | membership
+#  Never add certificate numbers, membership numbers or money amounts.
+#  events: ids of related events.
+# ============================================================================
+
+[[awards]]
+kind = "award"
+title = "Best Achiever Award"
+by = "Department of Mechanical Engineering, Ramaiah Institute of Technology"
+date = "2026"
+note = "Presented at the graduation ceremony."
+events = []
+image = "placeholder"
+
+[[awards]]
+kind = "award"
+title = "Best Experiment Award"
+by = "IISc Open Day 2026, Department of Materials Engineering, Indian Institute of Science"
+date = "7 March 2026"
+note = "Team demonstration of a surface-tension experiment."
+events = ["open-day-2026"]
+image = ""
+
+[[awards]]
+kind = "award"
+title = "3rd place, Hands-on UAV Systems, Mission Planning and AI-based Swarm Drones Workshop (\"DroneX\")"
+by = "Ramaiah University of Applied Sciences"
+date = "2026"
+note = "Team MSRIT; built and flew an FPV drone and a Pixhawk-based autonomous drone."
+events = ["uav-workshop"]
+image = ""
+
+[[awards]]
+kind = "grant"
+title = "Undergraduate Research Seed Grant"
+by = "Ramaiah Institute of Technology"
+date = "2025–26"
+note = "Team leader."
+events = []
+image = ""
+
+[[awards]]
+kind = "membership"
+title = "Student Member"
+by = "Institute of Indian Foundrymen (IIF), Bangalore Chapter"
+date = "May 2026 – present"
+note = ""
+events = []
+image = { file = "/assets/photos/temp/foundry-pour.jpg", alt = "Molten cast iron pouring from a ladle into a sand mould in a foundry", temporary = true, title = "In-stream inoculation addition while molten cast iron is poured to a green sand mold in a foundry in Bangladesh", author = "Sm faysal", licence = "CC BY-SA 4.0", source = "https://commons.wikimedia.org/wiki/File:In-stream_inoculation_addition_while_molten_cast_iron_is_poured_to_a_green_sand_mold_in_a_foundry_in_Bangladesh.jpg", checked = "19 Dec 2026" }
+
+[[awards]]
+kind = "membership"
+title = "Core member, GrainBoundary (materials journal club / society)"
+by = "Department of Materials Engineering, IISc"
+date = "Apr 2026 – present"
+note = ""
+events = []
+image = "placeholder"
+
+
+# ============================================================================
+#  EVENTS — newest first. show = false keeps an event in this file but off the site.
+#  id: for links (awards-events/#id).
+# ============================================================================
+
+[[events]]
+id = "narasaiah-lecture"
+show = true
+date = "Oct 2026"
+title = "S. V. Narasaiah Memorial Lecture by Prof. B. S. Murty (Director, IIT Hyderabad)"
+where = "IISc"
+part = "Attended"
+image = ""
+
+[[events]]
+id = "iif-ai-seminar"
+show = true
+date = "Oct 2026"
+title = "Technical seminar \"AI for Manufacturing Simplified\""
+where = "IIF Bangalore Chapter"
+part = "Attended"
+image = ""
+
+[[events]]
+id = "semix-webinar"
+show = true
+date = "Aug 2026"
+title = "Webinar \"Advancements in Power Electronics Packaging Technologies\""
+where = "SemiX, IIT Bombay (online)"
+part = "Attended"
+image = ""
+
+[[events]]
+id = "aiml-workshop"
+show = true
+date = "27–29 Jul 2026"
+title = "Workshop \"AI/ML for Materials\" (DST PAIR)"
+where = "Department of Materials Engineering, IISc"
+part = "Participant"
+image = ""
+
+[[events]]
+id = "iif-townhall"
+show = false
+date = "Jun 2026"
+title = "Annual Chapter Meeting & Townhall"
+where = "IIF Bangalore Chapter"
+part = "Attended"
+image = ""
+
+[[events]]
+id = "uav-workshop"
+show = true
+date = "2026"
+title = "Hands-on UAV Systems and AI Swarm Drones Workshop"
+where = "Ramaiah University of Applied Sciences"
+part = "Team, 3rd place"
+image = { file = "/assets/photos/temp/quadcopter.jpg", alt = "A small quadcopter drone flying against a blue sky with clouds", temporary = true, title = "Quadcopter Drone in flight", author = "Project Kei", licence = "CC BY-SA 4.0", source = "https://commons.wikimedia.org/wiki/File:Quadcopter_Drone_in_flight.jpg", checked = "19 Dec 2026" }
+
+[[events]]
+id = "mit-open-house"
+show = false
+date = "Apr 2026"
+title = "Open House: Enterprise Additive Manufacturing"
+where = "MIT Professional Education (online)"
+part = "Attended"
+image = ""
+
+[[events]]
+id = "iif-gap-seminar"
+show = false
+date = "Mar 2026"
+title = "Technical seminar \"Gap Analysis and Integration of Customer Expectation and Supplier Capability\""
+where = "IIF Bangalore Chapter"
+part = "Attended"
+image = ""
+
+[[events]]
+id = "open-day-2026"
+show = true
+date = "7 Mar 2026"
+title = "IISc Open Day 2026"
+where = "Department of Materials Engineering, IISc"
+part = "Team demonstrations; Best Experiment Award"
+image = { file = "/assets/photos/temp/surface-tension.jpg", alt = "A paper clip floating on the surface of water in a glass dish", temporary = true, title = "Water surface tension 1", author = "Kaldari", licence = "Public domain", source = "https://commons.wikimedia.org/wiki/File:Water_surface_tension_1.jpg", checked = "19 Dec 2026" }
+
+[[events]]
+id = "shukla-talk"
+show = true
+date = "2 Mar 2026"
+title = "Talk by Group Captain Shubhanshu Shukla (Axiom-4 astronaut, IISc alumnus)"
+where = "IISc"
+part = "Attended"
+image = "placeholder"
+
+[[events]]
+id = "excon-2025"
+show = true
+date = "9–13 Dec 2025"
+title = "EXCON 2025"
+where = "BIEC, Bengaluru"
+part = "Visitor"
+image = ""
+
+
+# ============================================================================
+#  SKILLS — level: hands-on | data analysis | intermediate | learning
+#  Only claim a level you can show in an interview.
+# ============================================================================
+
+[[skills]]
+group = "Hands-on"
+level = "hands-on"
+items = [
+  "Optical microscopy",
+  "Metallographic preparation (EDM sectioning, grinding, polishing, etching)",
+  "Vickers hardness testing",
+]
+
+[[skills]]
+group = "Data analysis (instruments run by others)"
+level = "data analysis"
+items = [
+  "SEM",
+  "EDS",
+  "EBSD (TSL OIM)",
+  "XRD (HighScore)",
+  "Image analysis (Fiji/ImageJ)",
+  "DIC strain processing",
+]
+
+[[skills]]
+group = "Simulation (intermediate)"
+level = "intermediate"
+items = [
+  "Abaqus/Standard and Abaqus/Explicit",
+  "Thermal process modelling (moving heat source, element activation)",
+  "SolidWorks",
+]
+
+[[skills]]
+group = "Programming (learning)"
+level = "learning"
+items = [
+  "Python",
+  "Fortran (Abaqus user subroutines)",
+  "Git/GitHub",
+  "Machine-learning basics",
+]
+
+
+# ============================================================================
+#  OFFICIAL LINKS — the official website of a person or institution named on
+#  the site. name: written EXACTLY as in the texts above (a part is enough, e.g.
+#  "C. Siddaraju" also links "Dr C. Siddaraju"). In normal text, the first
+#  mention on each page becomes a link; in list entries (experience, education,
+#  awards, events, publications) every entry links its own names.
+#  Only official websites (the institution's own); open the address yourself
+#  before adding it. Checked 18–19 Dec 2026.
+# ============================================================================
+
+[[official_links]]
+name = "Indian Institute of Science"
+url = "https://www.iisc.ac.in/"
+
+[[official_links]]
+name = "IISc Bengaluru"                            # the short form used in the experience entries
+url = "https://www.iisc.ac.in/"
+
+[[official_links]]
+name = "Department of Materials Engineering, IISc"
+url = "https://materials.iisc.ac.in/"
+
+[[official_links]]
+name = "Laboratory for Texture and Related Studies (LTRS)"
+url = "https://materials.iisc.ac.in/~satyamsuwas/"
+
+[[official_links]]
+name = "Satyam Suwas"                              # his group website (no separate profile page)
+url = "https://materials.iisc.ac.in/~satyamsuwas/"
+
+[[official_links]]
+name = "Centre for Nano Science and Engineering (CeNSE)"
+url = "https://www.cense.iisc.ac.in/"
+
+[[official_links]]
+name = "Micro and Nano Characterization Facility (MNCF)"
+url = "https://mncf.cense.iisc.ac.in/"
+
+[[official_links]]
+name = "Suresha S J"
+url = "https://mncf.cense.iisc.ac.in/people/dr-suresha/"
+
+[[official_links]]
+name = "Ramaiah Institute of Technology"
+url = "https://msrit.edu/"
+
+[[official_links]]
+name = "Department of Mechanical Engineering, Ramaiah Institute of Technology"
+url = "https://msrit.edu/departments/mechanical-engineering"
+
+[[official_links]]
+name = "C. Siddaraju"
+url = "https://msrit.edu/departments/mechanical-engineering/faculty/dr-siddaraju-c"
+
+[[official_links]]
+name = "Institute of Indian Foundrymen (IIF)"
+url = "https://www.indianfoundry.org/"
+
+[[official_links]]
+name = "CRC Press"
+url = "https://www.routledge.com/about-us/crc-press"
+
+[[official_links]]
+name = "Quantum Research Park (QuRP)"
+url = "https://iqti.iisc.ac.in/quantum-research-park/"
+
+[[official_links]]
+name = "Ramaiah University of Applied Sciences"
+url = "https://www.msruas.ac.in/"
+
+[[official_links]]
+name = "Hands-on UAV Systems and AI Swarm Drones Workshop"   # the workshop's own page at the university
+url = "https://www.msruas.ac.in/happenings/events/two-day-technical-workshop-on-hands-on-uav-systems-mission-planning-and-ai-based-swarm-drones"
+
+[[official_links]]
+name = "Kendriya Vidyalaya ASC"
+url = "https://ascbangalore.kvs.ac.in/en/"
+
+[[official_links]]
+name = "SemiX, IIT Bombay"                         # redirects to the centre's own site
+url = "https://www.semix.iitb.ac.in/"
+
+[[official_links]]
+name = "B. S. Murty"
+url = "https://iith.ac.in/director/"
+
+[[official_links]]
+name = "IIT Hyderabad"
+url = "https://iith.ac.in/"
+
+[[official_links]]
+name = "EXCON 2025"
+url = "https://www.excon.in/aboutevent2025.php"
+
+
+# ============================================================================
+#  LABELS — the fixed words of the site (menus, headings, buttons).
+# ============================================================================
+
+[labels]
+skip = "Skip to content"
+menu = "Main menu"
+nav_projects = "Projects"
+nav_experience = "Experience"
+nav_education = "Education"
+nav_publications = "Publications"
+nav_awards = "Awards & events"
+nav_about = "About"
+now = "Now"
+read_more = "Read more"
+strip_heading = "From powder to part"
+projects_heading = "Research & projects"
+experience_heading = "Experience"
+education_heading = "Education"
+journey_heading = "Experience & education"
+publications_heading = "Publications"
+awards_events_heading = "Awards & events"
+awards_heading = "Awards and grants"
+memberships_heading = "Memberships"
+events_heading = "Events"
+about_heading = "About me"
+about_card_heading = "About & contact"
+interests_heading = "Research interests"
+mentors_heading = "Mentors"
+skills_heading = "Skills and tools"
+languages_heading = "Languages"
+behind_heading = "Behind the work"
+contact_heading = "Contact"
+email = "E-mail"
+location = "Location"
+copy_email = "Copy e-mail"
+copy_citation = "Copy citation"
+copied = "Copied"
+cv_button = "Download CV (PDF)"
+featured = "Main project"
+problem = "The problem"
+role = "My role"
+methods = "Method"
+steps = "The steps"
+status = "Status"
+learned = "What I learned"
+people = "People"
+related = "Related"
+related_projects = "Projects"
+related_experience = "Experience"
+related_education = "Education"
+related_events = "Events"
+related_publications = "Publications"
+schematic = "Schematic, not data"
+interactive_hint = "Scroll down: the parts move apart."
+not_shown = "Not shown here"
+link = "Link"
+all_projects = "All projects"
+previous_project = "Previous project"
+next_project = "Next project"
+present = "present"
+supervisor = "Supervisor"
+guide = "Guide"
+programme = "Programme"
+coursework = "Relevant coursework"
+published = "Published"
+under_review = "Under review"
+in_preparation = "In preparation"
+filter_type = "Type"
+filter_year = "Year"
+filter_all = "All"
+picture_to_come = "Picture to come"
+representative = "Representative image"
+updated = "Last updated"
+not_found_title = "Page not found"
+not_found_text = "The page you asked for does not exist, or it has moved."
+home_link = "Go to the home page"
+not_found_term = "no page at this address (404)"
+common_mistake = "Common mistake"
+explore_label = "Show in the drawing"
+explore_all = "Show all"
+explore_hint = "Choose one to see it in the drawing."
+step_of = "Step {n} of {total}"
+step_prev = "Previous step"
+step_next = "Next step"
+project_story_heading = "The project in four steps"
