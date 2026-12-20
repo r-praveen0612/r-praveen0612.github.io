@@ -71,7 +71,9 @@ ENTRY_SCHEMATICS = ('xrd', 'tem')                                     # drawings
 LINK_NAMES = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'orcid': 'ORCID',
               'scholar': 'Google Scholar', 'researchgate': 'ResearchGate'}
 FILTER_MIN = 6            # the publication filters appear once there are this many publications
-GALLERY_MIN = 4           # Awards & events: own photos gather in a "Photos" grid once there are this many
+GALLERY_MIN = 4           # Awards & events: own photos gather in a "Photos" grid once there are this many ...
+PHOTO_GRID = False        # ... but only with True here. Off since 20 Dec 2026: the photos stay with their entry (deck)
+DECK_MAX = 4              # at most this many photos per award or event (image + images)
 
 # Single sections [name] and repeated blocks [[name]]
 TABLES = ('site', 'profile', 'home', 'links', 'publications_page', 'labels')
@@ -94,7 +96,7 @@ LABEL_KEYS = (
     'representative', 'updated', 'not_found_title', 'not_found_text', 'home_link', 'not_found_term', 'common_mistake', 'interactive_hint', 'journey_heading',
     'explore_label', 'explore_all', 'explore_hint', 'step_of', 'step_prev', 'step_next',
     'project_story_heading', 'photos_heading', 'photo_open', 'photo_close', 'photo_prev', 'photo_next',
-    'photo_count', 'nav_cv', 'areas_heading', 'looking_ahead', 'selected_heading', 'all_research',
+    'photo_count', 'photo_deck', 'nav_cv', 'areas_heading', 'looking_ahead', 'selected_heading', 'all_research',
     'research_intro', 'talk_heading', 'education_moved')
 
 # Every key each section may contain. A key not listed here is a spelling mistake.
@@ -119,8 +121,8 @@ KEYS = {
                   'projects', 'image'},
     'publications': {'id', 'status', 'type', 'authors', 'title', 'description', 'venue', 'editors',
                      'details', 'year', 'doi', 'link', 'summary'},
-    'awards': {'kind', 'title', 'by', 'date', 'note', 'events', 'image'},
-    'events': {'id', 'show', 'date', 'title', 'where', 'part', 'image'},
+    'awards': {'kind', 'title', 'by', 'date', 'note', 'events', 'image', 'images'},
+    'events': {'id', 'show', 'date', 'title', 'where', 'part', 'image', 'images'},
     'skills': {'group', 'level', 'items'},
     'strip': {'label', 'text', 'projects'},
     'areas': {'title', 'text', 'projects', 'experience'},
@@ -140,6 +142,7 @@ LIST_KEYS = {                                       # keys whose value is a list
 BOOL_KEYS = {'site': {'show_placeholders'}, 'projects': {'show'}, 'events': {'show'}}                  # true / false
 PICTURE_KEYS = {'profile': {'photo'}, 'projects': {'image'}, 'experience': {'image'},
                 'education': {'image'}, 'awards': {'image'}, 'events': {'image'}}
+PHOTO_LIST_KEYS = {'awards': {'images'}, 'events': {'images'}}   # more own photos: [ { ... }, { ... } ]
 PICTURE_FIELDS = {'file', 'alt', 'credit', 'temporary', 'title', 'author', 'licence', 'source', 'checked'}
 # Licences allowed for temporary pictures (content file §12.1), each with the address of its
 # licence text. CC licences ask for a link to the licence next to the credit; public domain has none.
@@ -234,8 +237,8 @@ def check_keys(where, section, d, E, W):
             W.append(f'{where}: unknown key "{k}" is ignored (spelling?)')
         elif section == 'projects' and k in SUB_BLOCKS:
             continue                                 # checked separately (lists of blocks)
-        elif k in PICTURE_KEYS.get(section, ()):
-            continue                                 # checked in check_picture
+        elif k in PICTURE_KEYS.get(section, ()) or k in PHOTO_LIST_KEYS.get(section, ()):
+            continue                                 # checked in check_picture / check_photo_lists
         elif k in BOOL_KEYS.get(section, ()):
             if not isinstance(v, bool):
                 E.append(f'{where}: {k} must be true or false (no quotes)')
@@ -325,6 +328,29 @@ def all_pictures(cfg):
         for i, d in enumerate(cfg.get(s, []), 1):
             if d.get('show', True):
                 yield f'{block_name(s, i, d)}: image', page or f'/projects/{d["id"]}/', d.get('image', '')
+                more = d.get('images', [])                # awards and events: more photos of the same entry
+                if isinstance(more, list):                # (a wrong shape is reported by check_photo_lists)
+                    for n, v in enumerate(more, 1):
+                        yield f'{block_name(s, i, d)}: images[{n}]', page, v
+
+
+def check_photo_lists(cfg, E, W):
+    """images = [ { ... }, { ... } ] on an award or event: Praveen's own photos only (no
+    "placeholder", no temporary pictures), and at most DECK_MAX photos together with image."""
+    for s in PHOTO_LIST_KEYS:
+        for i, d in enumerate(cfg.get(s, []), 1):
+            if 'images' not in d:
+                continue
+            where, v = f'{block_name(s, i, d)}: images', d['images']
+            if not isinstance(v, list) or not all(isinstance(t, dict) for t in v):
+                E.append(f'{where} must be a list of photo tables: images = [ {{ file = "...", alt = "...", credit = "..." }}, ... ]')
+                continue
+            if any(t.get('temporary') for t in v):
+                E.append(f'{where}: only your own photos here (temporary pictures go in image)')
+            if len(entry_photos(d)) > DECK_MAX:
+                E.append(f'{where}: at most {DECK_MAX} photos per entry (image and images together), now {len(entry_photos(d))}')
+            if v and isinstance(d.get('image'), dict) and d['image'].get('temporary'):
+                W.append(f'{block_name(s, i, d)}: the temporary picture in image is not shown, because images has your own photos')
 
 
 def check(cfg):
@@ -490,6 +516,7 @@ def check(cfg):
     # -- pictures: "" = none, "placeholder" = the "picture to come" drawing, else a real picture
     for where, _, value in all_pictures(cfg):
         check_picture(where, value, E)
+    check_photo_lists(cfg, E, W)
 
     # -- privacy: working notes and phone-like numbers must never be published
     for where, t in texts(cfg):
@@ -1314,6 +1341,32 @@ def own_photo(value):
     return isinstance(value, dict) and not value.get('temporary')
 
 
+def entry_photos(x):
+    """Praveen's own photos of one award or event, in order: image (when it is his own photo),
+    then everything in images. Temporary pictures and "placeholder" are not counted."""
+    first = [x['image']] if own_photo(x.get('image')) else []
+    return first + [v for v in x.get('images', []) if own_photo(v)]
+
+
+def deck_html(photos, L, indent='        '):
+    """Two or more photos of one award or event, as a stacked deck: the first photo in front,
+    the edges of the others just behind it, and a small "4 photos" label on top (site.css).
+    A click on the front photo opens the picture viewer, which steps through this deck only
+    (site.js). Every photo keeps its alt text and its credit, so screen readers hear them all.
+    Without JavaScript the same list shows as one large photo with small ones under it."""
+    cards = []
+    for v in photos:
+        w, h = image_size(SITE / v['file'].lstrip('/'))
+        cards.append(f'{indent}    <li><figure class="photo deck-card"{viewer_data(L)}><img src="{esc(v["file"])}" '
+                     f'width="{w}" height="{h}" alt="{esc(v["alt"])}" loading="lazy">'
+                     f'<figcaption>{credit_line(v, L)}</figcaption></figure></li>')
+    count = esc(L['photo_deck'].replace('{total}', str(len(photos))))
+    return (f'{indent}<div class="entry-photo deck" style="--n: {len(photos)}">\n'      # --n: how many cards (site.css)
+            f'{indent}  <ul class="deck-stack">\n' + '\n'.join(cards) + f'\n{indent}  </ul>\n'
+            f'{indent}  <p class="deck-count" aria-hidden="true">{count}</p>\n'        # the list already says how many
+            f'{indent}</div>')
+
+
 def chips(items, indent='      '):
     return '\n'.join(f'{indent}<li>{esc(t)}</li>' for t in items)
 
@@ -1403,9 +1456,15 @@ def interactive(p, L):
 def entry(lines, x, L, ident=''):
     """One list entry (experience, education, award, event). With a picture, the text and the
     picture sit side by side on wide screens (the picture goes below on phones).
-    A real or temporary picture comes first; without one, the entry's drawing (if it has one)."""
+    A real or temporary picture comes first; without one, the entry's drawing (if it has one).
+    Awards and events with two or more own photos (image + images) show them as a deck."""
     id_attr = f' id="{ident}"' if ident else ''
-    pic, kind = picture(x.get('image', ''), L, 'entry-photo'), 'entry--photo'
+    photos = entry_photos(x)
+    if len(photos) > 1:
+        pic = deck_html(photos, L)
+    else:                                                    # one own photo, else image as written
+        pic = picture(photos[0] if photos else x.get('image', ''), L, 'entry-photo')
+    kind = 'entry--photo'
     if not pic and x.get('schematic'):
         pic, kind = drawing(x, 'entry-photo schematic'), 'entry--photo entry--drawing'
     if not pic:
@@ -2205,8 +2264,7 @@ def gallery_html(items, L):
     date) and keeps the photographer's credit; site.js lets each one open larger, with Previous
     and Next between the photos of the grid."""
     tiles = []
-    for x in items:
-        v = x['image']
+    for x, v in ((x, v) for x in items for v in entry_photos(x)):   # every own photo of every entry
         w, h = image_size(SITE / v['file'].lstrip('/'))
         name = esc(x['title'])
         if x.get('id'):                                   # events have an id: the tile name links to the entry
@@ -2225,13 +2283,14 @@ def awards_events_page(cfg):
     groups = [(('award', 'grant'), 'awards', L['awards_heading']), (('membership',), 'memberships', L['memberships_heading'])]
     awards = [a for kinds, _, _ in groups for a in cfg['awards'] if a['kind'] in kinds]
     events = shown(cfg.get('events', []))
-    # Own photos: with GALLERY_MIN or more they move into one "Photos" grid at the top (their
-    # entries then show no picture, so no photo appears twice); with fewer, each stays beside
-    # its entry. Temporary pictures and "Picture to come" always stay beside their entry.
-    own = [x for x in awards + events if own_photo(x.get('image'))]
-    gallery = len(own) >= GALLERY_MIN
+    # Own photos stay beside their entry (two or more: a deck). Only with PHOTO_GRID = True and
+    # GALLERY_MIN or more own photos do they move into one "Photos" grid at the top (their entries
+    # then show no picture, so no photo appears twice). Temporary pictures and "Picture to come"
+    # always stay beside their entry.
+    own = [x for x in awards + events if entry_photos(x)]
+    gallery = PHOTO_GRID and sum(len(entry_photos(x)) for x in own) >= GALLERY_MIN
     def plain(x):
-        return {**x, 'image': ''} if gallery and own_photo(x.get('image')) else x
+        return {**x, 'image': '', 'images': []} if gallery and entry_photos(x) else x
     parts = [gallery_html(own, L)] if gallery else []
     for kinds, key, heading in groups:
         items = [a for a in cfg['awards'] if a['kind'] in kinds]

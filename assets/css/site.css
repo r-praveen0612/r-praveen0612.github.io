@@ -674,6 +674,48 @@ main:has(> .talk:last-child) + .site-footer { margin-top: 0; }
 .gallery-date { display: block; font: 0.82rem/1.4 var(--mono); color: var(--muted); }
 .gallery-credit { display: block; font: 0.78rem/1.4 var(--mono); color: var(--muted); }
 
+/* Awards & events: two to four own photos of one entry form a "deck" (build_site.py deck_html).
+   Plain version (JavaScript off, old browsers, print): the first photo large, the others small
+   in a row under it, so every photo is seen. */
+.deck { position: relative;                                   /* room the back cards need: */
+        --peek: calc((var(--n) - 1) * 0.8rem + 0.25rem);         /* to the right (also when spread) */
+        --peek-down: calc((var(--n) - 1) * 0.5rem + 0.3rem); }   /* below */
+.deck .deck-stack { list-style: none; margin: 0; padding: 0; display: grid; gap: 0.4rem;   /* ".deck": stronger than */
+                    grid-template-columns: repeat(3, minmax(0, 1fr)); }                /* the ".entry ul" indent */
+.deck-stack > li:first-child { grid-column: 1 / -1; }            /* the main photo across the whole width */
+.deck-card img { aspect-ratio: 4 / 3; object-fit: cover; }        /* all cards the same shape, so the edges line up */
+.deck-stack > li + li figcaption {                                 /* credits of the other photos: read aloud and */
+  position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; border: 0;   /* shown in the viewer, */
+  overflow: hidden; clip: rect(0 0 0 0); clip-path: inset(50%); white-space: nowrap;  /* not under the small ones */
+}
+.deck-count { display: none; }
+/* With JavaScript (the viewer works): the photos lie on top of each other. The first is in front;
+   each next one sits 0.5rem further right and down, so only its edge shows. A thin ring in the
+   page colour keeps the edges apart (no shadow). The label "4 photos" sits on the front photo. */
+@media (scripting: enabled) {
+  .deck .deck-stack { grid-template-columns: minmax(0, 1fr); gap: 0; padding-right: var(--peek); }
+  .deck-stack > li { grid-area: 1 / 1; }                          /* every card in the same grid cell */
+  .deck-stack > li:nth-child(1) { z-index: 4; }
+  .deck-stack > li:nth-child(2) { z-index: 3; transform: translate(0.5rem, 0.5rem); }
+  .deck-stack > li:nth-child(3) { z-index: 2; transform: translate(1rem, 1rem); }
+  .deck-stack > li:nth-child(4) { z-index: 1; transform: translate(1.5rem, 1.5rem); }
+  .deck-card img, .deck .photo-open { box-shadow: 0 0 0 2px var(--bg); }
+  .deck-stack > li + li img { box-shadow: 0 0 0 2px var(--bg), 0 0 0 3px var(--line); }   /* a white photo keeps its edge */
+  .deck-stack > li:first-child figcaption { margin-top: calc(var(--peek-down) + 0.35rem); }   /* under the back cards */
+  .deck-count {
+    display: block; position: absolute; z-index: 5; top: 0.55rem; right: calc(var(--peek) + 0.55rem); margin: 0;
+    padding: 0.12rem 0.6rem; border: 1px solid var(--line); border-radius: 999px; background: var(--panel);
+    color: var(--text); font: 0.78rem/1.4 var(--mono); pointer-events: none;   /* clicks go through to the photo */
+  }
+}
+/* Mouse + motion allowed: the deck fans out to the right under the pointer (0.3 s, transform only) */
+@media (scripting: enabled) and (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .deck-stack > li { transition: transform 0.3s ease-out; }
+  .deck:hover .deck-stack > li:nth-child(2) { transform: translate(0.8rem, 0.4rem) rotate(1deg); }
+  .deck:hover .deck-stack > li:nth-child(3) { transform: translate(1.6rem, 0.75rem) rotate(2deg); }
+  .deck:hover .deck-stack > li:nth-child(4) { transform: translate(2.4rem, 1.05rem) rotate(3deg); }
+}
+
 /* Pictures open larger (site.js wraps each photo in a button and adds one viewer per page) */
 .photo-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in;
               border-radius: var(--radius); overflow: hidden; }
@@ -839,6 +881,12 @@ main:has(> .talk:last-child) + .site-footer { margin-top: 0; }
   .x3d-view { position: static !important; height: auto !important; }
   .x3d-canvas, .x3d-lines, .x3d-labels, .x3d-hint, .x3d-tag { display: none !important; }
   .x3d-stage img { display: block !important; height: auto !important; }
+  /* photo decks print as the plain version: one large photo, the others small under it */
+  .deck-stack { grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: 0.3rem !important; padding-right: 0 !important; }
+  .deck-stack > li { grid-area: auto !important; transform: none !important; }
+  .deck-stack > li:first-child { grid-column: 1 / -1 !important; }
+  .deck-stack > li:first-child figcaption { margin-top: 0.3rem !important; }
+  .deck-count { display: none !important; }
   .site-header { position: static; box-shadow: none !important; animation: none; }
   a { color: #000; text-decoration: underline; }
   .prose a[href^="http"]::after, .entry a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }

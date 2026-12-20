@@ -40,6 +40,17 @@ updated = "Dec 2026"                              # shown in the footer as "Last
 #  Temporary pictures get a visible "Representative image" caption (with links to the
 #  source page and the licence) and are listed in CREDITS.md automatically.
 #  To swap in your own photo later: replace the whole { ... } with your own photo's table.
+#
+#  SEVERAL PHOTOS of one award or event (at most 4): put the main photo in  image = { ... }
+#  and the others in an  images = [ ... ]  line under it. Each { ... } stays on ONE line;
+#  the [ ... ] may span several lines, one photo per line, each line ending with a comma:
+#         image = { file = "/assets/photos/e1-main.jpg", alt = "...", credit = "Photo: ..." }
+#         images = [
+#           { file = "/assets/photos/e1-2.jpg", alt = "...", credit = "Photo: ..." },
+#           { file = "/assets/photos/e1-3.jpg", alt = "...", credit = "Photo: ..." },
+#         ]
+#  The page then shows them as a small stack ("deck"): the main photo in front, a click opens
+#  all of them, one after another. Only your own photos go in images (no temporary pictures).
 # ----------------------------------------------------------------------------
 
 
@@ -1142,3 +1153,4 @@ photo_close = "Close"
 photo_prev = "Previous photo"
 photo_next = "Next photo"
 photo_count = "Photo {n} of {total}"
+photo_deck = "{total} photos"                       # the small label on a stack of photos (awards and events)

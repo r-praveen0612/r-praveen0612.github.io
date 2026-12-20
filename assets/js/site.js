@@ -163,7 +163,9 @@
   // Each photo (own or temporary; not the "Picture to come" drawing) becomes a button. It opens
   // one shared viewer: a <dialog>, which keeps keyboard focus inside, closes with Esc and gives
   // focus back afterwards. In the "Photos" grid, Previous / Next (and the arrow keys) go through
-  // the grid. Without JavaScript or <dialog> support the pictures simply stay as they are.
+  // the grid; in a deck (several photos of one award or event) only the front photo is a button,
+  // and Previous / Next go through that deck. Without JavaScript or <dialog> support the
+  // pictures simply stay as they are.
   var figs = document.querySelectorAll('figure.photo[data-open]');
   if (figs.length && window.HTMLDialogElement) {
     var first = figs[0].dataset;
@@ -202,15 +204,18 @@
       count.textContent = many ? first.count.replace('{n}', at + 1).replace('{total}', group.length) : '';
     }
     Array.prototype.forEach.call(figs, function (fig) {
+      var deck = fig.closest('.deck');
+      if (deck && deck.querySelector('figure.photo[data-open]') !== fig) { return; }   // a back card: no button
       var img = fig.querySelector('img');
       var open = document.createElement('button');
       open.type = 'button';
       open.className = 'photo-open';
-      open.setAttribute('aria-label', fig.dataset.open + (img.alt ? ': ' + img.alt : ''));
+      var many = deck ? ' (' + deck.querySelector('.deck-count').textContent + ')' : '';   // e.g. " (4 photos)"
+      open.setAttribute('aria-label', fig.dataset.open + (img.alt ? ': ' + img.alt : '') + many);
       img.parentNode.insertBefore(open, img);
       open.appendChild(img);
       open.addEventListener('click', function () {
-        var grid = fig.closest('.gallery');
+        var grid = fig.closest('.gallery, .deck');                     // the photos to step through
         group = grid ? Array.prototype.slice.call(grid.querySelectorAll('figure.photo[data-open]')) : [fig];
         opener = open;
         show(group.indexOf(fig));
@@ -241,7 +246,7 @@
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still || !('IntersectionObserver' in window)) { return; }
 
-  var ITEMS = '.band, .card, .area, figure.photo, .schematic';
+  var ITEMS = '.band, .card, .area, .deck, figure.photo, .schematic';     // a deck moves as one
   var parts = Array.prototype.filter.call(document.querySelectorAll(ITEMS), function (el) {
     return !el.closest('.hero, .x3d, .story-step');                            // the opening screen, 3D view and story stay put
   });
