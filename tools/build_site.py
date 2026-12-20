@@ -70,6 +70,7 @@ ENTRY_SCHEMATICS = ('xrd', 'tem')                                     # drawings
 LINK_NAMES = {'github': 'GitHub', 'linkedin': 'LinkedIn', 'orcid': 'ORCID',
               'scholar': 'Google Scholar', 'researchgate': 'ResearchGate'}
 FILTER_MIN = 6            # the publication filters appear once there are this many publications
+GALLERY_MIN = 4           # Awards & events: own photos gather in a "Photos" grid once there are this many
 
 # Single sections [name] and repeated blocks [[name]]
 TABLES = ('site', 'profile', 'home', 'links', 'publications_page', 'labels')
@@ -91,7 +92,8 @@ LABEL_KEYS = (
     'under_review', 'in_preparation', 'filter_type', 'filter_year', 'filter_all', 'picture_to_come',
     'representative', 'updated', 'not_found_title', 'not_found_text', 'home_link', 'not_found_term', 'common_mistake', 'interactive_hint', 'journey_heading',
     'explore_label', 'explore_all', 'explore_hint', 'step_of', 'step_prev', 'step_next',
-    'project_story_heading')
+    'project_story_heading', 'photos_heading', 'photo_open', 'photo_close', 'photo_prev', 'photo_next',
+    'photo_count')
 
 # Every key each section may contain. A key not listed here is a spelling mistake.
 KEYS = {
@@ -1218,8 +1220,19 @@ def picture(value, L, cls, shape='photo', indent='        ', lazy=True):
                 f'<img src="{src}" width="{w}" height="{h}" alt=""{load}>'
                 f'<figcaption>{esc(L["picture_to_come"])}</figcaption></figure>')
     w, h = image_size(SITE / value['file'].lstrip('/'))   # real size, so the page keeps its place
-    return (f'{indent}<figure class="{cls} photo"><img src="{esc(value["file"])}" width="{w}" height="{h}" '
+    return (f'{indent}<figure class="{cls} photo"{viewer_data(L)}><img src="{esc(value["file"])}" width="{w}" height="{h}" '
             f'alt="{esc(value["alt"])}"{load}><figcaption>{credit_line(value, L)}</figcaption></figure>')
+
+
+def viewer_data(L):
+    """The words site.js needs to show a picture larger (the picture viewer): the button name,
+    Close, Previous, Next and "Photo n of total". Without JavaScript these do nothing."""
+    return ''.join(f' data-{k}="{esc(L[f"photo_{k}"])}"' for k in ('open', 'close', 'prev', 'next', 'count'))
+
+
+def own_photo(value):
+    """True for Praveen's own photo (not "", not the placeholder, not a temporary picture)."""
+    return isinstance(value, dict) and not value.get('temporary')
 
 
 def chips(items, indent='      '):
@@ -1843,7 +1856,8 @@ def project_page(cfg, i):
         extra = f'<script src="/assets/js/pick.js?v={PICK_VERSION}" defer></script>'
     elif p.get('schematic'):
         parts.append(drawing(p, 'schematic schematic--lead', indent='  ', lazy=False))
-    image = picture(p.get('image', ''), L, 'page-photo', indent='  ')
+    image = picture(p.get('image', ''), L, 'page-photo', indent='    ')
+    first_section = len(parts)                        # parts from here on are text sections
     if p.get('problem'):
         parts.append(section('problem', L['problem'], f'    <p class="prose">{inline(p["problem"])}</p>'))
     if p.get('role') or p.get('details'):
@@ -1861,7 +1875,10 @@ def project_page(cfg, i):
                          + '</li>' for s in p['steps'])
         parts.append(section('steps', L['steps'], f'    <ol class="steps prose">\n{rows}\n    </ol>'))
     if image:
-        parts.append(image)
+        # The photo and the text section just before it (usually Method) form a pair: on wide
+        # screens the photo sits beside that text instead of below it (site.css ".with-photo").
+        before = parts.pop() if len(parts) > first_section else ''
+        parts.append('  <div class="with-photo">\n' + (before + '\n' if before else '') + image + '\n  </div>')
     if p.get('status') or p.get('not_shown') or p.get('link'):
         body = []
         if p.get('status'):
@@ -2001,20 +2018,48 @@ def event_entry(e, L):
     return entry(lines, e, L, e['id'])
 
 
+def gallery_html(items, L):
+    """The "Photos" grid at the top of Awards & events: Praveen's own photos of the awards,
+    memberships and events, in page order. Each tile names the entry it belongs to (and the
+    date) and keeps the photographer's credit; site.js lets each one open larger, with Previous
+    and Next between the photos of the grid."""
+    tiles = []
+    for x in items:
+        v = x['image']
+        w, h = image_size(SITE / v['file'].lstrip('/'))
+        name = esc(x['title'])
+        if x.get('id'):                                   # events have an id: the tile name links to the entry
+            name = f'<a href="#{esc(x["id"])}">{name}</a>'
+        when = f' <span class="gallery-date">{esc(x["date"])}</span>' if x.get('date') else ''
+        credit = f'<span class="gallery-credit">{credit_line(v, L)}</span>' if v.get('credit') else ''
+        tiles.append(f'      <li><figure class="photo gallery-photo"{viewer_data(L)}><img src="{esc(v["file"])}" '
+                     f'width="{w}" height="{h}" alt="{esc(v["alt"])}" loading="lazy">'
+                     f'<figcaption>{name}{when}{credit}</figcaption></figure></li>')
+    return section('photos', L['photos_heading'], '    <ul class="gallery">\n' + '\n'.join(tiles) + '\n    </ul>')
+
+
 def awards_events_page(cfg):
     LINKS.new_page()
     L = cfg['labels']
-    parts = []
-    for kinds, key, heading in ((('award', 'grant'), 'awards', L['awards_heading']),
-                                (('membership',), 'memberships', L['memberships_heading'])):
+    groups = [(('award', 'grant'), 'awards', L['awards_heading']), (('membership',), 'memberships', L['memberships_heading'])]
+    awards = [a for kinds, _, _ in groups for a in cfg['awards'] if a['kind'] in kinds]
+    events = shown(cfg.get('events', []))
+    # Own photos: with GALLERY_MIN or more they move into one "Photos" grid at the top (their
+    # entries then show no picture, so no photo appears twice); with fewer, each stays beside
+    # its entry. Temporary pictures and "Picture to come" always stay beside their entry.
+    own = [x for x in awards + events if own_photo(x.get('image'))]
+    gallery = len(own) >= GALLERY_MIN
+    def plain(x):
+        return {**x, 'image': ''} if gallery and own_photo(x.get('image')) else x
+    parts = [gallery_html(own, L)] if gallery else []
+    for kinds, key, heading in groups:
         items = [a for a in cfg['awards'] if a['kind'] in kinds]
         if items:                                         # nothing of this kind: no empty heading
             parts.append(section(key, heading, '    <ol class="entries">\n'
-                                 + '\n'.join(award_entry(cfg, a, L) for a in items) + '\n    </ol>'))
-    events = shown(cfg.get('events', []))
+                                 + '\n'.join(award_entry(cfg, plain(a), L) for a in items) + '\n    </ol>'))
     if events:
         parts.append(section('events', L['events_heading'], '    <ol class="entries timeline">\n'
-                             + '\n'.join(event_entry(e, L) for e in events) + '\n    </ol>'))
+                             + '\n'.join(event_entry(plain(e), L) for e in events) + '\n    </ol>'))
     return inner_page(cfg, '/awards-events/', 'awards', L['awards_events_heading'], '\n'.join(parts))
 
 

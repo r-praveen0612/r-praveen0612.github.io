@@ -4,7 +4,7 @@
    and nothing is faded out unless this script runs (see the end of the file).
    Parts: copy buttons, publication filters, progress line + header shadow
    (older browsers only), home story, header name, 404 address, spotlight
-   on cards and magnetic buttons (mouse only), fade and rise of the parts
+   on cards and magnetic buttons (mouse only), picture viewer, fade and rise of the parts
    below the screen.
    ========================================================================== */
 (function () {
@@ -178,6 +178,80 @@
         b.style.transform = '';
       });
     });
+  }
+
+  // ---------- Pictures open larger (picture viewer) ----------
+  // Each photo (own or temporary; not the "Picture to come" drawing) becomes a button. It opens
+  // one shared viewer: a <dialog>, which keeps keyboard focus inside, closes with Esc and gives
+  // focus back afterwards. In the "Photos" grid, Previous / Next (and the arrow keys) go through
+  // the grid. Without JavaScript or <dialog> support the pictures simply stay as they are.
+  var figs = document.querySelectorAll('figure.photo[data-open]');
+  if (figs.length && window.HTMLDialogElement) {
+    var first = figs[0].dataset;
+    var box = document.createElement('dialog');
+    box.className = 'lightbox';
+    box.setAttribute('aria-label', first.open);
+    var bigFig = document.createElement('figure');
+    var big = document.createElement('img');
+    var cap = document.createElement('figcaption');
+    bigFig.appendChild(big); bigFig.appendChild(cap);
+    var bar = document.createElement('div');
+    bar.className = 'lightbox-bar';
+    var count = document.createElement('p');
+    count.className = 'lightbox-count';
+    function button(text) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.textContent = text;
+      return b;
+    }
+    var prev = button(first.prev), next = button(first.next), close = button(first.close);
+    bar.appendChild(count); bar.appendChild(prev); bar.appendChild(next); bar.appendChild(close);
+    box.appendChild(bigFig); box.appendChild(bar);
+    document.body.appendChild(box);
+
+    var group = [], at = 0, opener = null;
+    function show(i) {                                    // put picture i of the group in the viewer
+      at = (i + group.length) % group.length;
+      var img = group[at].querySelector('img'), fc = group[at].querySelector('figcaption');
+      big.src = img.currentSrc || img.src;
+      big.alt = img.alt;
+      box.setAttribute('aria-label', img.alt || first.open);   // screen readers name the viewer
+      cap.textContent = '';
+      if (fc) { Array.prototype.forEach.call(fc.childNodes, function (n) { cap.appendChild(n.cloneNode(true)); }); }
+      var many = group.length > 1;
+      prev.hidden = next.hidden = count.hidden = !many;
+      count.textContent = many ? first.count.replace('{n}', at + 1).replace('{total}', group.length) : '';
+    }
+    Array.prototype.forEach.call(figs, function (fig) {
+      var img = fig.querySelector('img');
+      var open = document.createElement('button');
+      open.type = 'button';
+      open.className = 'photo-open';
+      open.setAttribute('aria-label', fig.dataset.open + (img.alt ? ': ' + img.alt : ''));
+      img.parentNode.insertBefore(open, img);
+      open.appendChild(img);
+      open.addEventListener('click', function () {
+        var grid = fig.closest('.gallery');
+        group = grid ? Array.prototype.slice.call(grid.querySelectorAll('figure.photo[data-open]')) : [fig];
+        opener = open;
+        show(group.indexOf(fig));
+        box.showModal();
+        close.focus();
+      });
+    });
+    prev.addEventListener('click', function () { show(at - 1); });
+    next.addEventListener('click', function () { show(at + 1); });
+    close.addEventListener('click', function () { box.close(); });
+    box.addEventListener('click', function (e) {          // a click on the dark area around the viewer closes it
+      var r = box.getBoundingClientRect();
+      if (e.target === box && (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom)) { box.close(); }
+    });
+    box.addEventListener('keydown', function (e) {
+      if (group.length < 2) { return; }
+      if (e.key === 'ArrowLeft') { show(at - 1); e.preventDefault(); }
+      if (e.key === 'ArrowRight') { show(at + 1); e.preventDefault(); }
+    });
+    box.addEventListener('close', function () { if (opener) { opener.focus(); } });   // back to the picture
   }
 
   // ---------- Fade and rise: parts appear the first time they come into view ----------

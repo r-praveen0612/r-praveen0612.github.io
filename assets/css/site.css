@@ -650,6 +650,60 @@ strong { font-weight: 700; }
   .entry--drawing { grid-template-columns: minmax(0, 1fr) 17rem; }
   .entry--drawing .entry-photo { width: 100%; }
 }
+/* Wide screens (64rem = 1024 px and up): entries use the whole page width, so the picture
+   column can be wider (shorter captions) and the right third of the page is no longer empty.
+   The text itself still stops at 68 characters a line (rule above), so it stays easy to read. */
+@media (min-width: 64rem) {
+  .entry, .entry--photo { max-width: none; }
+  .entry--photo { grid-template-columns: minmax(0, 1fr) clamp(15rem, 24vw, 21rem); gap: 2.5rem; }
+  .entry--drawing { grid-template-columns: minmax(0, 1fr) clamp(18rem, 28vw, 24rem); }
+  .entry-photo.photo--placeholder { width: min(100%, 13rem); }     /* "Picture to come" stays small */
+}
+
+/* Project pages: a photo and the text section before it (usually Method) form a pair.
+   Phones: the photo under the text. Wide screens: the photo beside the text. */
+.with-photo .page-photo { margin: 2rem 0 0; }
+.deep .with-photo { margin-top: 2.5rem; padding-top: 1.75rem; border-top: 1px solid var(--line); }
+.deep .with-photo > .block { margin-top: 0; padding-top: 0; border-top: 0; }
+@media (min-width: 64rem) {
+  .with-photo { display: grid; grid-template-columns: minmax(0, 1fr) clamp(18rem, 30vw, 26rem); gap: 3rem; align-items: start; }
+  .with-photo .page-photo { margin: 0; max-width: none; }
+}
+
+/* Awards & events: "Photos" grid (only once there are several own photos; build_site.py) */
+.gallery { list-style: none; margin: 0; padding: 0; display: grid; gap: 1.25rem;
+           grid-template-columns: repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); }
+.gallery-photo img { aspect-ratio: 4 / 3; object-fit: cover; }
+.gallery-photo figcaption { text-align: left; font: 0.95rem/1.45 var(--sans); color: var(--text); margin-top: 0.55rem; }
+.gallery-date { display: block; font: 0.82rem/1.4 var(--mono); color: var(--muted); }
+.gallery-credit { display: block; font: 0.78rem/1.4 var(--mono); color: var(--muted); }
+
+/* Pictures open larger (site.js wraps each photo in a button and adds one viewer per page) */
+.photo-open { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in;
+              border-radius: var(--radius); overflow: hidden; }
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .photo-open img { transition: transform 0.4s ease-out; }
+  .photo-open:hover img { transform: scale(1.03); }       /* a small lift under the mouse */
+}
+.lightbox { max-width: min(94vw, 80rem); max-height: 94vh; padding: 0.9rem 0.9rem 0.8rem; border: 1px solid var(--line);
+            border-radius: 14px; background: var(--panel); color: var(--text); overscroll-behavior: contain; }
+.lightbox::backdrop { background: rgba(8, 9, 11, 0.82); }
+.lightbox figure { margin: 0; }
+.lightbox img { display: block; max-width: 100%; max-height: max(10rem, calc(94vh - 12.5rem)); width: auto; height: auto;
+                margin-inline: auto; border-radius: 8px; background: #f7f5f0; }
+.lightbox figcaption { font: 0.85rem/1.45 var(--mono); color: var(--sub); margin-top: 0.6rem; max-width: 70ch; }
+.lightbox-bar { display: flex; align-items: center; gap: 0.6rem; margin-top: 0.7rem; flex-wrap: wrap; }
+.lightbox-count { font: 0.82rem/1.4 var(--mono); color: var(--muted); margin: 0 auto 0 0; }
+.lightbox-bar button { font: 600 0.9rem/1 var(--sans); color: var(--text); background: transparent;
+                       border: 1px solid var(--line); border-radius: 999px; padding: 0.55rem 0.95rem; cursor: pointer; }
+.lightbox-bar button:hover { border-color: var(--straw); }
+@media (prefers-reduced-motion: no-preference) {
+  .lightbox[open] { animation: lb-in 0.22s ease-out; }
+  .lightbox[open]::backdrop { animation: lb-fade 0.22s ease-out; }
+}
+@keyframes lb-in { from { opacity: 0; transform: scale(0.97); } to { opacity: 1; transform: none; } }
+@keyframes lb-fade { from { opacity: 0; } to { opacity: 1; } }
+
 /* Events: a timeline with a coloured line on the left */
 .timeline .entry { position: relative; padding-left: 1.4rem; border-top: 0; }
 .timeline .entry::before {
@@ -802,7 +856,7 @@ strong { font-weight: 700; }
           --blue: #000; --bronze: #000; --violet: #000; --green: #000; --straw: #000; }
   body { font-size: 11pt; }
   .site-header nav, .skip-link, .copy, .filters, .pick-side, .photo--placeholder, .card-thumb, .pager, .story-visual, .journey-fill, .footer-links,
-  .hero-build, .hero-canvas, .hero::before, .hero::after, .progress { display: none !important; }
+  .hero-build, .hero-canvas, .hero::before, .hero::after, .progress, .lightbox { display: none !important; }
   .rv-wait { opacity: 1 !important; transform: none !important; }
   .x3d { height: auto !important; }
   .x3d-view { position: static !important; height: auto !important; }
