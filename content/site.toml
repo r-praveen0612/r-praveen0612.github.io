@@ -71,7 +71,7 @@ now = "Research intern at IISc Bengaluru (Laboratory for Texture and Related Stu
 next = "Master of Materials Engineering, KU Leuven, from Sep 2027."   # shown under the Now line; "" = not shown
 location = "Bengaluru, India"
 email = "r.praveen0612@gmail.com"                 # shown as text with a copy button, not as a mail link; "" = not shown
-cv_file = ""                                      # e.g. "/assets/cv/Praveen_Radhakrishna_CV.pdf"; "" = no CV button
+cv_file = "/assets/cv/Praveen_Radhakrishna_CV.pdf"   # the CV download (PDF in assets/cv/); "" = no CV button
 photo = "placeholder"                             # home and About (see PICTURES above)
 affiliation = "Indian Institute of Science"      # for search engines; must also be an official link name
 alumni_of = "Ramaiah Institute of Technology"    # for search engines; must also be an official link name
