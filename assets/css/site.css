@@ -579,6 +579,14 @@ main:has(> .talk:last-child) + .site-footer { margin-top: 0; }
 /* the drawing that leads a project page, right under the overview */
 .schematic--lead { margin-top: 2rem; max-width: 30rem; }
 
+/* Own videos on a project page: the player takes the shape of the file (width/height in the page), caption under it */
+.video { margin: 0 0 2rem; max-width: 48rem; }
+.video video { display: block; width: 100%; height: auto; max-height: 80vh; background: var(--sand);
+  border: 1px solid var(--line); border-radius: var(--radius); }
+.video figcaption { color: var(--sub); font-size: 0.95rem; margin-top: 0.6rem; }
+.video figcaption strong { display: block; color: var(--text); }
+.video-meta { display: block; margin-top: 0.25rem; font: 0.82rem/1.4 var(--mono); color: var(--muted); }
+
 /* P1: the 3D exploded view (lded3d.js). "x3d-on" is set in the page head on large screens with a
    mouse (motion allowed): the drawing then sits in a tall track and stays on screen (sticky)
    while the page scrolls past; the scroll moves the parts apart. Until the 3D picture is ready
@@ -887,6 +895,7 @@ main:has(> .talk:last-child) + .site-footer { margin-top: 0; }
   .deck-stack > li:first-child { grid-column: 1 / -1 !important; }
   .deck-stack > li:first-child figcaption { margin-top: 0.3rem !important; }
   .deck-count { display: none !important; }
+  .video video { display: none !important; }        /* a paper page cannot play; the caption stays */
   .site-header { position: static; box-shadow: none !important; animation: none; }
   a { color: #000; text-decoration: underline; }
   .prose a[href^="http"]::after, .entry a[href^="http"]::after { content: " (" attr(href) ")"; font-size: 0.85em; }

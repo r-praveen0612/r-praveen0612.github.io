@@ -51,6 +51,16 @@ updated = "Dec 2026"                              # shown in the footer as "Last
 #         ]
 #  The page then shows them as a small stack ("deck"): the main photo in front, a click opens
 #  all of them, one after another. Only your own photos go in images (no temporary pictures).
+#
+#  VIDEOS (your own, on a project page, under the drawing). Put the video in assets/videos/
+#  (MP4, H.264, about 720p; keep each under 50 MB, the builder refuses over 100 MB).
+#  Then add a  videos = [ ... ]  line to that project; each { ... } stays on ONE line:
+#         videos = [
+#           { file = "/assets/videos/p1-explained.mp4", title = "The project in 5 minutes", poster = "/assets/videos/p1-explained.jpg", captions = "/assets/videos/p1-explained.vtt", summary = "What the video shows.", credit = "Video: Praveen Radhakrishna" },
+#         ]
+#  file and title are needed; poster (a still picture shown before play), captions
+#  (a .vtt subtitles file), summary and credit are optional. Size, length and picture
+#  shape are read from the file itself. The builder checks every video before it writes.
 # ----------------------------------------------------------------------------
 
 
@@ -1154,3 +1164,6 @@ photo_prev = "Previous photo"
 photo_next = "Next photo"
 photo_count = "Photo {n} of {total}"
 photo_deck = "{total} photos"                       # the small label on a stack of photos (awards and events)
+videos_heading = "Videos"
+video_fallback = "Your browser cannot play this video here."   # shown only if the video cannot play; a download link follows
+video_captions = "English"                           # the name of the subtitles in the player's menu

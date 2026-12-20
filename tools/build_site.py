@@ -74,6 +74,10 @@ FILTER_MIN = 6            # the publication filters appear once there are this m
 GALLERY_MIN = 4           # Awards & events: own photos gather in a "Photos" grid once there are this many ...
 PHOTO_GRID = False        # ... but only with True here. Off since 20 Dec 2026: the photos stay with their entry (deck)
 DECK_MAX = 4              # at most this many photos per award or event (image + images)
+VIDEO_DIR = '/assets/videos/'   # videos, their poster pictures and subtitle files live here
+VIDEO_WARN_MB = 50        # GitHub warns about files above 50 MB ...
+VIDEO_MAX_MB = 100        # ... and refuses files above 100 MB (MB here = 1024 x 1024 bytes, as Windows shows it)
+VIDEO_TOTAL_WARN_MB = 500 # all videos together: warn early (the whole published site may be at most 1 GB)
 
 # Single sections [name] and repeated blocks [[name]]
 TABLES = ('site', 'profile', 'home', 'links', 'publications_page', 'labels')
@@ -97,7 +101,7 @@ LABEL_KEYS = (
     'explore_label', 'explore_all', 'explore_hint', 'step_of', 'step_prev', 'step_next',
     'project_story_heading', 'photos_heading', 'photo_open', 'photo_close', 'photo_prev', 'photo_next',
     'photo_count', 'photo_deck', 'nav_cv', 'areas_heading', 'looking_ahead', 'selected_heading', 'all_research',
-    'research_intro', 'talk_heading', 'education_moved')
+    'research_intro', 'talk_heading', 'education_moved', 'videos_heading', 'video_fallback', 'video_captions')
 
 # Every key each section may contain. A key not listed here is a spelling mistake.
 KEYS = {
@@ -111,7 +115,7 @@ KEYS = {
     'projects': {'id', 'show', 'kind', 'title', 'short_title', 'status', 'status_text', 'dates',
                  'summary', 'problem', 'role', 'methods', 'learned', 'people', 'not_shown', 'link',
                  'image', 'schematic', 'schematic_caption', 'schematic_tag', 'experience', 'events', 'publications',
-                 'projects', 'details', 'steps', 'explore'},
+                 'projects', 'details', 'steps', 'explore', 'videos'},
     'projects.details': {'label', 'text'},
     'projects.explore': {'key', 'name', 'text'},
     'projects.steps': {'name', 'text', 'mistake'},
@@ -143,6 +147,8 @@ BOOL_KEYS = {'site': {'show_placeholders'}, 'projects': {'show'}, 'events': {'sh
 PICTURE_KEYS = {'profile': {'photo'}, 'projects': {'image'}, 'experience': {'image'},
                 'education': {'image'}, 'awards': {'image'}, 'events': {'image'}}
 PHOTO_LIST_KEYS = {'awards': {'images'}, 'events': {'images'}}   # more own photos: [ { ... }, { ... } ]
+VIDEO_LIST_KEYS = {'projects': {'videos'}}                       # own videos: [ { file = ..., title = ... }, ... ]
+VIDEO_FIELDS = {'file', 'title', 'summary', 'poster', 'captions', 'credit'}
 PICTURE_FIELDS = {'file', 'alt', 'credit', 'temporary', 'title', 'author', 'licence', 'source', 'checked'}
 # Licences allowed for temporary pictures (content file §12.1), each with the address of its
 # licence text. CC licences ask for a link to the licence next to the credit; public domain has none.
@@ -237,8 +243,8 @@ def check_keys(where, section, d, E, W):
             W.append(f'{where}: unknown key "{k}" is ignored (spelling?)')
         elif section == 'projects' and k in SUB_BLOCKS:
             continue                                 # checked separately (lists of blocks)
-        elif k in PICTURE_KEYS.get(section, ()) or k in PHOTO_LIST_KEYS.get(section, ()):
-            continue                                 # checked in check_picture / check_photo_lists
+        elif k in PICTURE_KEYS.get(section, ()) or k in PHOTO_LIST_KEYS.get(section, ()) or k in VIDEO_LIST_KEYS.get(section, ()):
+            continue                                 # checked in check_picture / check_photo_lists / check_videos
         elif k in BOOL_KEYS.get(section, ()):
             if not isinstance(v, bool):
                 E.append(f'{where}: {k} must be true or false (no quotes)')
@@ -351,6 +357,130 @@ def check_photo_lists(cfg, E, W):
                 E.append(f'{where}: at most {DECK_MAX} photos per entry (image and images together), now {len(entry_photos(d))}')
             if v and isinstance(d.get('image'), dict) and d['image'].get('temporary'):
                 W.append(f'{block_name(s, i, d)}: the temporary picture in image is not shown, because images has your own photos')
+
+
+def mp4_info(path):
+    """What the page needs to know about an MP4 video, read from the file's own index (the
+    "moov" box) without playing it: width and height of the picture, length in seconds, and
+    whether the index comes before the video data ("fast start": the browser can begin playing
+    before the whole file has arrived). None if the file is not an MP4 the builder can read.
+    An MP4 file is a row of boxes: 4 bytes size, 4 letters name, then the contents; some boxes
+    (moov, trak) hold further boxes inside."""
+    info = {'width': 0, 'height': 0, 'seconds': 0.0, 'fast_start': True}
+    with path.open('rb') as f:
+        def boxes(start, end):                         # (name, contents start, end) of each box in a range
+            pos = start
+            while pos + 8 <= end:
+                f.seek(pos)
+                size, name = struct.unpack('>I4s', f.read(8))
+                head = 8
+                if size == 1:                          # a very large box: the real size follows (8 bytes)
+                    size, head = struct.unpack('>Q', f.read(8))[0], 16
+                elif size == 0:                        # "up to the end of the file"
+                    size = end - pos
+                if size < head:
+                    return
+                yield name, pos + head, min(pos + size, end)
+                pos += size
+        try:
+            top = list(boxes(0, path.stat().st_size))
+            names = [n for n, _, _ in top]
+            if not names or names[0] != b'ftyp' or b'moov' not in names:
+                return None
+            if b'mdat' in names:
+                info['fast_start'] = names.index(b'moov') < names.index(b'mdat')
+            _, start, end = top[names.index(b'moov')]
+            for name, s, e in list(boxes(start, end)):
+                if name == b'mvhd':                    # movie header: time scale and length
+                    f.seek(s)
+                    version = f.read(4)[0]
+                    f.seek(s + (20 if version == 1 else 12))
+                    scale, length = struct.unpack('>IQ' if version == 1 else '>II', f.read(12 if version == 1 else 8))
+                    info['seconds'] = length / scale if scale else 0.0
+                elif name == b'trak':                  # a track: its header ends with width and height
+                    for name2, s2, e2 in list(boxes(s, e)):
+                        if name2 == b'tkhd' and not info['width']:
+                            f.seek(e2 - 8)
+                            w, h = struct.unpack('>II', f.read(8))
+                            info['width'], info['height'] = w >> 16, h >> 16     # stored as 16.16 numbers
+        except (struct.error, IndexError, OSError):
+            return None
+    return info
+
+
+def mb(path):
+    """File size in MB (1024 x 1024 bytes, as Windows Explorer shows it)."""
+    return path.stat().st_size / 1048576
+
+
+def check_videos(cfg, E, W):
+    """videos = [ { file = "/assets/videos/....mp4", title = "...", ... } ] on a project: Praveen's own
+    videos, kept on the site itself. Each file under 100 MB (GitHub refuses bigger files), a
+    warning from 50 MB and when all videos together pass 500 MB (the site may be at most 1 GB)."""
+    total = 0.0
+    for s in VIDEO_LIST_KEYS:
+        for i, d in enumerate(cfg.get(s, []), 1):
+            if 'videos' not in d:
+                continue
+            where, v = f'{block_name(s, i, d)}: videos', d['videos']
+            if not isinstance(v, list) or not all(isinstance(t, dict) for t in v):
+                E.append(f'{where} must be a list of video tables: videos = [ {{ file = "{VIDEO_DIR}....mp4", title = "..." }}, ... ]')
+                continue
+            for n, t in enumerate(v, 1):
+                w = f'{where}[{n}]'
+                for k in sorted(set(t) - VIDEO_FIELDS):
+                    E.append(f'{w}: unknown video field "{k}" (spelling?)')
+                if any(not isinstance(x, str) for x in t.values()):
+                    E.append(f'{w}: every video field must be a text in double quotes')
+                    continue
+                if not t.get('title'):
+                    E.append(f'{w}: a video needs title (shown under it and read aloud)')
+                f = t.get('file', '')
+                path = SITE / f.lstrip('/')
+                info = None
+                if not f.startswith(VIDEO_DIR) or not f.lower().endswith('.mp4'):
+                    E.append(f'{w}: file must be an .mp4 address starting with {VIDEO_DIR}')
+                elif not path.is_file():
+                    E.append(f'{w}: the file {f} does not exist in the repository')
+                else:
+                    size = mb(path)
+                    total += size
+                    info = mp4_info(path)
+                    if size > VIDEO_MAX_MB:
+                        E.append(f'{w}: {f} is {size:.0f} MB; GitHub refuses files over {VIDEO_MAX_MB} MB '
+                                 '(export it at 720p, shorten it or split it in two)')
+                    elif size > VIDEO_WARN_MB:
+                        W.append(f'{w}: {f} is {size:.0f} MB; keep each video under {VIDEO_WARN_MB} MB (720p export)')
+                    if info is None:
+                        E.append(f'{w}: {f} is not an MP4 video the builder can read')
+                    elif not info['fast_start']:
+                        W.append(f'{w}: {f} keeps its index at the end, so playback waits for more of the file; '
+                                 'export it again with "optimise for web" / "fast start" if your editor offers it')
+                if not t.get('poster'):
+                    W.append(f'{w}: no poster (a still picture from the video); the box stays plain until play is pressed')
+                else:
+                    pf = t['poster']
+                    if not pf.startswith((VIDEO_DIR, '/assets/photos/')):
+                        E.append(f'{w}: poster must be an address starting with {VIDEO_DIR} or /assets/photos/')
+                    elif not (SITE / pf.lstrip('/')).is_file():
+                        E.append(f'{w}: the poster {pf} does not exist in the repository')
+                    elif not image_size(SITE / pf.lstrip('/')):
+                        E.append(f'{w}: the poster {pf} is not a JPEG or PNG picture the builder can read')
+                    elif info and info['width'] and info['height']:
+                        pw, ph = image_size(SITE / pf.lstrip('/'))
+                        if abs(pw / ph - info['width'] / info['height']) > 0.02:     # e.g. a 4:3 photo on a 16:9 video
+                            W.append(f'{w}: the poster {pf} is {pw} x {ph}, the video {info["width"]} x {info["height"]}: '
+                                     'not the same shape, so the poster gets bars at the sides or top (use a still from the video)')
+                if t.get('captions'):
+                    cf, cpath = t['captions'], SITE / t['captions'].lstrip('/')
+                    if not cf.startswith(VIDEO_DIR) or not cf.lower().endswith('.vtt'):
+                        E.append(f'{w}: captions must be a .vtt address starting with {VIDEO_DIR}')
+                    elif not cpath.is_file():
+                        E.append(f'{w}: the subtitle file {cf} does not exist in the repository')
+                    elif not cpath.read_text(encoding='utf-8-sig', errors='replace').startswith('WEBVTT'):
+                        E.append(f'{w}: {cf} is not a WebVTT subtitle file (its first line must be WEBVTT)')
+    if total > VIDEO_TOTAL_WARN_MB:
+        W.append(f'all videos together are {total:.0f} MB; the whole published site may be at most 1 GB')
 
 
 def check(cfg):
@@ -517,6 +647,7 @@ def check(cfg):
     for where, _, value in all_pictures(cfg):
         check_picture(where, value, E)
     check_photo_lists(cfg, E, W)
+    check_videos(cfg, E, W)
 
     # -- privacy: working notes and phone-like numbers must never be published
     for where, t in texts(cfg):
@@ -1367,6 +1498,39 @@ def deck_html(photos, L, indent='        '):
             f'{indent}</div>')
 
 
+def video_html(v, L, lang, indent='    '):
+    """One of Praveen's own videos: the browser's own player (play, pause, volume, full screen,
+    subtitles) on top of a still picture. preload="none": nothing of the video is downloaded
+    until play is pressed, so the page stays fast and costs no mobile data. Never plays by itself.
+    The caption gives the title, the summary, then length, size and credit in small letters.
+    Inside <video>: what very old browsers show instead (a link to the file)."""
+    path = SITE / v['file'].lstrip('/')
+    info = mp4_info(path) or {}
+    w, h = info.get('width') or 0, info.get('height') or 0
+    if not (w and h) and v.get('poster'):               # no size in the file: take the poster's
+        w, h = image_size(SITE / v['poster'].lstrip('/'))
+    w, h = (w, h) if w and h else (1280, 720)           # still nothing: the usual 16:9
+    poster = f' poster="{esc(v["poster"])}"' if v.get('poster') else ''
+    # aspect-ratio: the box keeps the video's own shape from the start; without it a poster of
+    # another shape would set the box, and the page would jump when play is pressed
+    track = (f'\n{indent}    <track kind="captions" src="{esc(v["captions"])}" srclang="{esc(lang)}" '
+             f'label="{esc(L["video_captions"])}">') if v.get('captions') else ''
+    secs = int(info.get("seconds") or 0)                 # whole seconds, rounded down as the player shows them
+    meta = [f'{secs // 60}:{secs % 60:02d}'] if secs else []
+    meta.append(f'MP4, {max(1, round(mb(path)))} MB')
+    if v.get('credit'):
+        meta.append(esc(v['credit']))
+    summary = f' {inline(v["summary"])}' if v.get('summary') else ''
+    return (f'{indent}<figure class="video">\n'
+            f'{indent}  <video controls preload="none" playsinline width="{w}" height="{h}" style="aspect-ratio: {w} / {h}"{poster}>\n'
+            f'{indent}    <source src="{esc(v["file"])}" type="video/mp4">{track}\n'
+            f'{indent}    <p>{esc(L["video_fallback"])} <a href="{esc(v["file"])}">{esc(v["title"])} (MP4)</a></p>\n'
+            f'{indent}  </video>\n'
+            f'{indent}  <figcaption><strong>{esc(v["title"])}</strong>{summary}'
+            f'<span class="video-meta">{" · ".join(meta)}</span></figcaption>\n'
+            f'{indent}</figure>')
+
+
 def chips(items, indent='      '):
     return '\n'.join(f'{indent}<li>{esc(t)}</li>' for t in items)
 
@@ -2081,6 +2245,9 @@ def project_page(cfg, i):
         extra = f'<script src="/assets/js/pick.js?v={PICK_VERSION}" defer></script>'
     elif p.get('schematic'):
         parts.append(drawing(p, 'schematic schematic--lead', indent='  ', lazy=False))
+    if p.get('videos'):                               # his own videos, right after the drawing
+        parts.append(section('videos', L['videos_heading'],
+                             '\n'.join(video_html(v, L, cfg['site'].get('language', 'en')) for v in p['videos'])))
     image = picture(p.get('image', ''), L, 'page-photo', indent='    ')
     first_section = len(parts)                        # parts from here on are text sections
     if p.get('problem'):

@@ -246,7 +246,7 @@
   var still = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
   if (still || !('IntersectionObserver' in window)) { return; }
 
-  var ITEMS = '.band, .card, .area, .deck, figure.photo, .schematic';     // a deck moves as one
+  var ITEMS = '.band, .card, .area, .deck, figure.photo, .schematic, figure.video';     // a deck moves as one
   var parts = Array.prototype.filter.call(document.querySelectorAll(ITEMS), function (el) {
     return !el.closest('.hero, .x3d, .story-step');                            // the opening screen, 3D view and story stay put
   });
