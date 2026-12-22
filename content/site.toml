@@ -309,7 +309,7 @@ events = []
 publications = []
 projects = ["lded-preheat", "package-warpage"]
 videos = [
-  { file = "/assets/videos/clad-geometry-explained.mp4", title = "The project, explained", poster = "/assets/videos/clad-geometry-explained.jpg", captions = "/assets/videos/clad-geometry-explained.vtt", summary = "The process, the data, the method, the models, the results and the limits of this project. A learning project: no novelty is claimed.", credit = "Video: Praveen Radhakrishna, built with AI coding assistance (Claude Code). Narration: synthetic voice (Kokoro-82M). Music: \"Moonlight\" by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au. Full credits at the end of the video." },
+  { file = "/assets/videos/clad-geometry-explained.mp4", title = "The project, explained", poster = "/assets/videos/clad-geometry-explained.jpg", summary = "The process, the data, the method, the models, the results and the limits of this project. A learning project: no novelty is claimed.", credit = "Video: Praveen Radhakrishna, built with AI coding assistance (Claude Code). Narration: synthetic voice (Kokoro-82M). Music: \"Moonlight\" by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au. Full credits at the end of the video." },
 ]
 
   [[projects.details]]
