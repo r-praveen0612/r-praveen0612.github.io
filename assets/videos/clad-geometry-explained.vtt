@@ -1,0 +1,337 @@
+WEBVTT
+
+1
+00:00:02.000 --> 00:00:05.562
+Can we predict the shape of a metal track before we print it?
+
+2
+00:00:05.600 --> 00:00:13.280
+This video shows one way to try: physics first, machine learning second, and a test kept honest from start to finish.
+
+3
+00:00:15.100 --> 00:00:21.116
+This is a learning and portfolio project, built on public data and open-source software.
+
+4
+00:00:21.100 --> 00:00:24.812
+I made this video specifically to explain my own project.
+
+5
+00:00:26.700 --> 00:00:33.121
+This is laser directed energy deposition, or DED: a way of 3D printing with metal.
+
+6
+00:00:33.166 --> 00:00:37.006
+A nozzle blows fine metal powder into a laser beam.
+
+7
+00:00:37.033 --> 00:00:41.492
+The laser melts the powder, together with a thin layer of the base plate.
+
+8
+00:00:41.500 --> 00:00:45.062
+This small pool of liquid metal is called the melt pool.
+
+9
+00:00:45.233 --> 00:00:51.313
+As the nozzle moves on, the melt pool freezes behind it into a line of new metal, called a track.
+
+10
+00:00:51.733 --> 00:00:56.640
+Real parts are built from many tracks, side by side and layer upon layer.
+
+11
+00:00:56.633 --> 00:01:01.476
+This project studies the simplest case: one single track on a flat plate.
+
+12
+00:01:01.966 --> 00:01:07.833
+Not every setting gives a good track. Some give lack of fusion, where no continuous track forms.
+
+13
+00:01:07.866 --> 00:01:12.346
+So the models in this project apply only where a continuous track forms.
+
+14
+00:01:14.533 --> 00:01:19.589
+To see a track's shape, imagine cutting straight across it, and looking at the cut face.
+
+15
+00:01:19.566 --> 00:01:25.667
+Three sizes describe it: the height above the plate, the width, and the depth melted into the plate.
+
+16
+00:01:25.666 --> 00:01:29.506
+All three are measured from the original surface of the plate.
+
+17
+00:01:29.499 --> 00:01:36.561
+Two areas matter too: the new metal above the plate surface, called the clad area, and the melted plate below it.
+
+18
+00:01:36.566 --> 00:01:41.665
+Dilution is the share of all the melted metal that came from the plate itself.
+
+19
+00:01:41.633 --> 00:01:47.457
+Here is a real cut through one track from the dataset, seen under an electron microscope.
+
+20
+00:01:48.933 --> 00:01:54.714
+Tracks are the building blocks of every printed part, so knowing their shape in advance is useful.
+
+21
+00:01:56.400 --> 00:02:01.925
+The aim is to predict these five quantities from four machine settings, before printing.
+
+22
+00:02:01.900 --> 00:02:08.150
+The settings are laser power, scan speed, powder feed rate, and the diameter of the laser spot.
+
+23
+00:02:08.133 --> 00:02:17.690
+In this dataset, laser power ran from 800 to 4,000 watts, and scan speed from 200 to 1,900 millimetres per minute.
+
+24
+00:02:17.666 --> 00:02:19.970
+Three questions guided the work.
+
+25
+00:02:19.966 --> 00:02:24.318
+How much can simple physics explain, and what does machine learning add?
+
+26
+00:02:24.300 --> 00:02:27.436
+What still works for an alloy the model has never seen?
+
+27
+00:02:27.433 --> 00:02:30.548
+And how many trial tracks does a new alloy need?
+
+28
+00:02:30.533 --> 00:02:37.680
+Good settings for a new alloy are often found by printing trial tracks, so good predictions could mean fewer of them.
+
+29
+00:02:39.367 --> 00:02:49.329
+The data are public: a dataset from Monash University, by Feenstra, Molotnikov and Birbilis, shared under a licence that allows reuse with credit.
+
+30
+00:02:49.300 --> 00:02:58.815
+It holds 297 single tracks of three alloys: Inconel 625, Hastelloy X and 316L stainless steel.
+
+31
+00:02:58.800 --> 00:03:04.219
+All were made on one machine, as tracks 15 millimetres long on a mild-steel plate.
+
+32
+00:03:04.200 --> 00:03:08.125
+The dataset's authors measured each track on one cut through it.
+
+33
+00:03:08.100 --> 00:03:16.825
+After setting aside the 17 lack-of-fusion tracks and one with a missing setting, 279 tracks remain for modelling.
+
+34
+00:03:17.300 --> 00:03:21.332
+Before any modelling, I checked every value, and found some traps.
+
+35
+00:03:21.300 --> 00:03:28.041
+Heights, widths and depths labelled in millimetres were really in micrometres, a thousand times smaller.
+
+36
+00:03:28.033 --> 00:03:32.492
+The identity of the alloy labelled Hastelloy X is uncertain.
+
+37
+00:03:32.467 --> 00:03:37.757
+And five tracks record a depth of zero, although the plate under them had melted.
+
+38
+00:03:37.733 --> 00:03:42.960
+No measured value was edited or deleted: doubtful rows were flagged, and kept.
+
+39
+00:03:44.633 --> 00:03:49.326
+To judge the models honestly, I treated the data like a school exam.
+
+40
+00:03:49.299 --> 00:03:55.443
+Choosing a model and grading it on the same tracks would make the score look better than it really is.
+
+41
+00:03:55.433 --> 00:04:02.835
+So, before any model was built, about one track in seven was locked away as the final exam: 41 tracks.
+
+42
+00:04:02.833 --> 00:04:09.851
+Repeats of the same setting always stayed together, so the exam never held a near-copy of a practice question.
+
+43
+00:04:09.866 --> 00:04:14.047
+With the remaining tracks, the models learned and practised in five rounds.
+
+44
+00:04:14.233 --> 00:04:18.563
+Each round hid about one fifth of them, and checked the predictions there.
+
+45
+00:04:20.033 --> 00:04:26.198
+A harder practice hid a whole alloy, to see what carries over to a metal the model has never seen.
+
+46
+00:04:26.166 --> 00:04:31.585
+The rules for judging the models were written down and frozen before the models were fitted.
+
+47
+00:04:31.566 --> 00:04:38.222
+The final exam was opened once, at the very end, and its result was not used to change any model.
+
+48
+00:04:38.199 --> 00:04:48.055
+Every step runs from one command, every run is logged, and 239 automated tests check the code, so anyone can repeat the work.
+
+49
+00:04:49.733 --> 00:04:53.722
+I started simple, and added complexity only when it helped.
+
+50
+00:04:53.699 --> 00:04:59.651
+The first model just predicts the average of the training tracks. Any useful model must beat it.
+
+51
+00:04:59.633 --> 00:05:05.371
+Next, physics. A mass balance says that the powder caught by the melt pool becomes the track.
+
+52
+00:05:05.366 --> 00:05:10.721
+So more powder gives a bigger track, and a faster nozzle spreads the same powder thinner.
+
+53
+00:05:10.699 --> 00:05:14.625
+The share of powder that is caught is called the catchment efficiency.
+
+54
+00:05:15.633 --> 00:05:24.230
+Then a power-law formula: each size is a constant times each setting raised to its own power, with the powers fitted to the data.
+
+55
+00:05:24.233 --> 00:05:26.094
+This gives a physics check.
+
+56
+00:05:26.094 --> 00:05:35.027
+Fitted freely, the power on the powder feed rate came out at 0.98, almost exactly the value of one that the mass balance predicts.
+
+57
+00:05:35.033 --> 00:05:43.459
+The power on speed did not match. So the catchment efficiency is not constant: it rises with laser power, and falls with speed.
+
+58
+00:05:43.933 --> 00:05:52.253
+Last, machine learning: a Gaussian process. It starts from the power-law formula, and learns the smooth corrections the formula misses.
+
+59
+00:05:52.266 --> 00:05:58.858
+Where there are tracks nearby, it bends towards the data. Far from any track, it falls back to the formula.
+
+60
+00:05:59.833 --> 00:06:02.470
+Every prediction also comes with a range.
+
+61
+00:06:02.470 --> 00:06:10.755
+A method called conformal prediction sets each range from how wrong the model was on tracks it had not seen during practice.
+
+62
+00:06:10.766 --> 00:06:15.331
+The ranges aim to contain the true value nine times out of ten.
+
+63
+00:06:16.900 --> 00:06:19.481
+Then the final exam was opened.
+
+64
+00:06:21.233 --> 00:06:25.329
+This chart compares predicted and measured depth for the locked tracks.
+
+65
+00:06:25.300 --> 00:06:31.657
+Each dot is one track, the dashed line is a perfect prediction, and each bar is the model's range.
+
+66
+00:06:31.633 --> 00:06:42.726
+Take this track. Its measured depth was 0.11 millimetres. The model predicted 0.14, with a range from 0.05 to 0.42.
+
+67
+00:06:42.700 --> 00:06:45.622
+The measured value lies inside the range.
+
+68
+00:06:47.100 --> 00:06:56.785
+In the practice rounds, the power-law formula already explained most of the variation in height and clad area, but much less in depth, width and dilution.
+
+69
+00:06:56.766 --> 00:07:00.158
+Machine learning clearly improved the depth predictions.
+
+70
+00:07:00.133 --> 00:07:04.080
+It also improved dilution, though that gain is less certain.
+
+71
+00:07:04.066 --> 00:07:10.466
+For height, width and area it gave no clear gain: the simple power-law formula did about as well.
+
+72
+00:07:10.466 --> 00:07:19.938
+For an alloy the model had never seen, errors were mostly at most one and a half times larger, as long as its settings stayed among those already tested.
+
+73
+00:07:19.933 --> 00:07:25.586
+Within the three alloys, the ranges held the measured values about as often as intended.
+
+74
+00:07:25.566 --> 00:07:28.702
+For a new alloy, though, they were sometimes too narrow.
+
+75
+00:07:28.700 --> 00:07:37.169
+And on trial tracks, the data give no single number: it depends on the alloy, and on whether its settings lie among those already tested.
+
+76
+00:07:38.767 --> 00:07:45.316
+These results hold only for this machine, this powder supplier and size range, and this plate material.
+
+77
+00:07:45.300 --> 00:07:49.396
+They cover single tracks only, not parts built layer upon layer.
+
+78
+00:07:49.367 --> 00:07:54.935
+The final exam is small, so it can confirm large differences, but not fine ones.
+
+79
+00:07:54.933 --> 00:07:59.285
+And no model should be trusted far outside the settings it learned from.
+
+80
+00:07:59.267 --> 00:08:02.698
+In one practice test, with stainless steel held out,
+
+81
+00:08:02.698 --> 00:08:11.085
+the depth formula predicted up to about four millimetres where at most about one was measured, most likely because it was extrapolating.
+
+82
+00:08:11.600 --> 00:08:17.403
+Three lessons: physics first, an honest locked test, and predictions that come with a range.
+
+83
+00:08:17.400 --> 00:08:25.848
+Others have modelled these data before, including the dataset's own authors, and Webster and colleagues in 2023.
+
+84
+00:08:25.833 --> 00:08:31.764
+So this is a learning and portfolio project, and no novelty is claimed. Thank you for watching.

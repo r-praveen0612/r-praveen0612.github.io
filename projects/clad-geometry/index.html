@@ -50,7 +50,7 @@
 <article class="page wrap deep" aria-labelledby="page-title">
   <p class="crumb"><a href="/projects/">All projects</a></p>
   <header class="page-head">
-
+    <p class="page-kind">AI/ML · public data</p>
     <h1 id="page-title" class="page-title">Clad geometry from process parameters in laser DED (AI/ML)</h1>
   </header>
   <p class="lead prose">Predicts single-track clad geometry (height, width, depth, clad area, dilution) in powder-fed laser DED from process parameters, comparing physics-based baselines with Gaussian-process regression on public data (IN625, Hastelloy X, 316L).</p>
@@ -61,6 +61,17 @@
     </figure>
     <dl class="pick-notes"><div data-key="w"><dt>Width (W)</dt><dd>Width of the clad track.</dd></div><div data-key="h"><dt>Height (H)</dt><dd>Height of the clad above the substrate.</dd></div><div data-key="d"><dt>Depth (D)</dt><dd>Depth of melting into the substrate.</dd></div><div data-key="dilution"><dt>Dilution</dt><dd>The melted substrate area divided by the whole melted area (clad plus melted substrate).</dd></div></dl>
   </div>
+  <section class="block" aria-labelledby="videos-title">
+    <h2 id="videos-title">Videos</h2>
+    <figure class="video">
+      <video controls preload="none" playsinline width="1280" height="720" style="aspect-ratio: 1280 / 720" poster="/assets/videos/clad-geometry-explained.jpg">
+        <source src="/assets/videos/clad-geometry-explained.mp4" type="video/mp4">
+        <track kind="captions" src="/assets/videos/clad-geometry-explained.vtt" srclang="en" label="English">
+        <p>Your browser cannot play this video here. <a href="/assets/videos/clad-geometry-explained.mp4">The project, explained (MP4)</a></p>
+      </video>
+      <figcaption><strong>The project, explained</strong> The process, the data, the method, the models, the results and the limits of this project. A learning project: no novelty is claimed.<span class="video-meta">8:53 · MP4, 22 MB · Video: Praveen Radhakrishna, built with AI coding assistance (Claude Code). Narration: synthetic voice (Kokoro-82M). Music: &quot;Moonlight&quot; by Scott Buckley – released under CC-BY 4.0. www.scottbuckley.com.au. Full credits at the end of the video.</span></figcaption>
+    </figure>
+  </section>
   <section class="block" aria-labelledby="problem-title">
     <h2 id="problem-title">The problem</h2>
     <p class="prose">The shape of a single clad track (its width, height, depth and dilution) decides whether tracks can be stacked into a sound part. Finding good process parameters by trial builds takes time and material. This project asks how well published data and simple models can predict the track shape from the process parameters.</p>
@@ -70,11 +81,17 @@
     <p class="prose">I selected the project and the dataset from researched options, approved the specification and the validation rules, and decided every stage gate.</p>
     <dl class="facts prose">
       <dt>Data</dt>
-      <dd>Feenstra, Molotnikov and Birbilis (2020), Mendeley Data, <a href="https://doi.org/10.17632/8nxk8f36j7.4">doi:10.17632/8nxk8f36j7.4</a>, CC BY 4.0. The data are downloaded by script and not stored in the repository.</dd>
+      <dd>Feenstra, Molotnikov and Birbilis (2020), DED melt pool dimensions ANN dataset, Monash University, V4 (hosted on Mendeley Data), <a href="https://doi.org/10.17632/8nxk8f36j7.4">doi:10.17632/8nxk8f36j7.4</a>, CC BY 4.0. 297 single tracks of IN625, Hastelloy X and 316L, made on one machine as 15 mm tracks on a mild-steel plate. 279 are used, after setting aside 17 lack-of-fusion tracks and one with a missing setting; before any model was built, 41 of them were locked away as the final test. The raw data are downloaded by script and not stored in the repository.</dd>
       <dt>Role and AI use</dt>
       <dd>AI (Claude Code) assisted with planning, code and documents; it never created or changed a data value. The code is checked by automated tests and my stage reviews.</dd>
       <dt>Limits</dt>
       <dd>Tested on held-out measured tracks from the same machine, powder supplier, size range and substrate. The identity of the &quot;Hastelloy X&quot; powder in the dataset is uncertain. A learning project: no novelty is claimed.</dd>
+      <dt>Results</dt>
+      <dd>On the 41 locked test tracks, opened once, the Gaussian process predicted depth better than the power-law baseline (root-mean-square error 0.0945 mm against 0.1285 mm), and dilution too, though that gain is less certain. For height, width and clad area it gave no clear gain. Its 90 % prediction intervals covered between 34 and 39 of the 41 tracks, depending on the quantity. Full results and their limits are in VALIDATION.md in the repository.</dd>
+      <dt>Related work</dt>
+      <dd>The dataset&#x27;s own paper, Feenstra, Molotnikov and Birbilis (2021), Materials &amp; Design 198, 109342, <a href="https://doi.org/10.1016/j.matdes.2020.109342">doi:10.1016/j.matdes.2020.109342</a>, trains neural networks on these tracks. Webster, Jeong, Liao and Cao (2023), Journal of Manufacturing Processes 100, 11–19, <a href="https://doi.org/10.1016/j.jmapro.2023.05.013">doi:10.1016/j.jmapro.2023.05.013</a>, fit power laws in a specific energy density to the same data. This project adds no new model: it adds an evaluation design (grouped cross-validation, held-out alloys, a locked test opened once) with prediction intervals.</dd>
+      <dt>Reproducibility</dt>
+      <dd>The validation rules were fixed in writing before any model was fitted. Every step runs from one command, every run is logged, and 239 automated tests check the code.</dd>
     </dl>
   </section>
   <section class="block" aria-labelledby="method-title">
@@ -89,7 +106,8 @@
   </section>
   <section class="block" aria-labelledby="status-title">
     <h2 id="status-title">Status</h2>
-    <p class="status"><span class="badge badge--ongoing">ongoing</span> <span>Final review; the repository becomes public after the final audit. Numbers are shown only after the final check.</span></p>
+    <p class="status"><span class="badge badge--completed">completed</span> <span>Completed Dec 2026. The code, tests and results are public in the repository.</span></p>
+    <p><strong>Link:</strong> <a href="https://github.com/r-praveen0612/ded-clad-geometry">https://github.com/r-praveen0612/ded-clad-geometry</a></p>
   </section>
   <section class="block" aria-labelledby="learned-title">
     <h2 id="learned-title">What I learned</h2>
